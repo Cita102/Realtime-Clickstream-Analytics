@@ -1,0 +1,12 @@
+﻿[11:40:01 PM] reset g9_sust1600 -> g9_full
+
+experiment registered: g9_full (checkpoint root hdfs://namenode/user/spark/checkpoints/g9_full)
+  -> Deleted /user/spark/checkpoints/g9_sust1600 (exit 0)
+reset done
+[11:41:30 PM] pipeline ready: 5 queries
+[11:42:09 PM] replay done: run 20261201T234136_s801
+[11:43:21 PM] pipeline stopped: PIPE|stop|idle=61s runtime=125s
+{"exp": "F_full_dataset", "label": "full real dataset (67,808 events) once, 2000 ev/s", "input": {"records": 67808, "target_rate_ev_s": 2000.0, "achieved_rate_ev_s": 1967.6, "send_wall_s": 34.5}, "lag_offsets_behind": {"batches": 4, "first_third_mean": 0, "last_third_mean": 0, "max": 0, "final": 0}, "e2e_latency_ms_pooled": {"n": 67808, "p50": 12515, "p95": 17272, "p99": 17513, "max": 17529}, "verdict": {"worst_query_batch_p95_ms": 11990, "p95_below_trigger": false, "lag_grows": false, "sustainable": false, "rule": "sustainable = p95 batch duration of every query < trigger AND lag does not grow (last-third mean > max(1.5 x first-third mean, one trigger of input))"}}
+agg_product batch ms: {'n': 4, 'p50': 7542, 'p95': 7881, 'p99': 7881, 'max': 7881, 'over_trigger': 0} -> bench\results\F_full_dataset_20261201T234136_s801.json
+
+

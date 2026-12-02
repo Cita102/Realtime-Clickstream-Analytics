@@ -1,0 +1,16 @@
+{
+  "file": "data/real/product_view.jsonl",
+  "source": "MongoDB project_01.product_view (container mongodb, volume project_01_mongo_data); written by kafka/project_01/consumer.py from the course topic product_view",
+  "export_tool": "mongoexport version: 100.20.0, --jsonFormat relaxed, read-only",
+  "exported_at_utc": "2026-12-01T06:56:29+00:00",
+  "sort_order": "time_stamp asc, _id asc",
+  "mongo_countDocuments": 67808,
+  "lines": 67808,
+  "distinct_id": 67808,
+  "time_stamp_min": 1792379021,
+  "time_stamp_max": 1792390743,
+  "time_stamp_min_utc": "2026-10-19T03:03:41+00:00",
+  "time_stamp_max_utc": "2026-10-19T06:19:03+00:00",
+  "sha256": "f2a0d4c8eac050bd1909552378ce9b27165fa13d191f36204aa336a51391ea4d",
+  "pii": "Contains real IP addresses and email addresses. Gitignored; never commit, print or share."
+}

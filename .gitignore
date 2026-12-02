@@ -1,0 +1,28 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Raw / third-party inputs (provenance + checksums in data/raw/SOURCE.md)
+data/raw/*.sqlite3
+data/raw/*.BIN
+# Real event export: contains real IPs and email addresses (PII). Never commit.
+data/real/*.jsonl
+data/real/expected_reports.json
+data/real/profile.json
+data/real/ua_parity_host.json
+# Extracted reference data (regenerate with scripts/t1_extract_reference.py)
+data/reference/*.csv
+
+# Spark environment pack (~380 MB, build with scripts/g4/build_spark_env.sh)
+spark_env/*.tar.gz
+
+# Local runs, checkpoints, benchmark raw dumps (summaries in bench/results are committed)
+runs/
+checkpoints/
+bench/raw/
+backup/
+*.log

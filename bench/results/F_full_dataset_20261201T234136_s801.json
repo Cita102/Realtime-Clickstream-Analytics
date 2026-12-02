@@ -1,0 +1,98 @@
+{
+ "exp": "F_full_dataset",
+ "label": "full real dataset (67,808 events) once, 2000 ev/s",
+ "run_id": "20261201T234136_s801",
+ "experiment": "g9_full",
+ "created_at": "2026-12-01T16:43:23+00:00",
+ "hardware": {
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "host_logical_cpus": "20",
+  "host_ram_gb": "15.7",
+  "docker_vm": "20 CPUs, 10429509632 B",
+  "os": "Windows-11-10.0.26300-SP0",
+  "versions": "Spark 3.5.7 (Scala 2.12, Java 17), Python 3.10.13 (Spark), Kafka cp-kafka 7.6.1 x3, PostgreSQL 16.3, Hadoop 3.3.6 (1 NodeManager, 1 DataNode)"
+ },
+ "settings": {
+  "latency_every": 1,
+  "anomalies": "none",
+  "queries": 5,
+  "executor_memory": "1g",
+  "executor_cores": 2,
+  "master": "yarn client",
+  "maxOffsetsPerTrigger": null,
+  "executors": 2,
+  "checkpoints": "hdfs (fresh per run)",
+  "trigger_s": 10
+ },
+ "input": {
+  "records": 67808,
+  "target_rate_ev_s": 2000.0,
+  "achieved_rate_ev_s": 1967.6,
+  "send_wall_s": 34.5
+ },
+ "batch_duration_ms": {
+  "agg_browser_os": {
+   "n": 4,
+   "p50": 7365,
+   "p95": 9737,
+   "p99": 9737,
+   "max": 9737,
+   "over_trigger": 0
+  },
+  "agg_country_store": {
+   "n": 4,
+   "p50": 7091,
+   "p95": 11990,
+   "p99": 11990,
+   "max": 11990,
+   "over_trigger": 1
+  },
+  "agg_product": {
+   "n": 4,
+   "p50": 7542,
+   "p95": 7881,
+   "p99": 7881,
+   "max": 7881,
+   "over_trigger": 0
+  },
+  "agg_referrer": {
+   "n": 4,
+   "p50": 7177,
+   "p95": 7384,
+   "p99": 7384,
+   "max": 7384,
+   "over_trigger": 0
+  },
+  "quarantine": {
+   "n": 4,
+   "p50": 3161,
+   "p95": 5131,
+   "p99": 5131,
+   "max": 5131,
+   "over_trigger": 0
+  }
+ },
+ "lag_offsets_behind": {
+  "batches": 4,
+  "first_third_mean": 0,
+  "last_third_mean": 0,
+  "max": 0,
+  "final": 0
+ },
+ "e2e_latency_ms_pooled": {
+  "n": 67808,
+  "p50": 12515,
+  "p95": 17272,
+  "p99": 17513,
+  "max": 17529
+ },
+ "method": "pooled record-level latency = sink_commit_at(agg_product batch) - Kafka CreateTime(record); nearest-index quantiles; host/VM clock skew 0..+180 ms (G6) not subtracted",
+ "verdict": {
+  "worst_query_batch_p95_ms": 11990,
+  "p95_below_trigger": false,
+  "lag_grows": false,
+  "sustainable": false,
+  "rule": "sustainable = p95 batch duration of every query < trigger AND lag does not grow (last-third mean > max(1.5 x first-third mean, one trigger of input))"
+ },
+ "latency_records_complete": true
+}

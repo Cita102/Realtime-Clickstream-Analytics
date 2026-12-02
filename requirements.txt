@@ -1,0 +1,10 @@
+# Host-side tooling (Python 3.12, venv at .venv). Exact pins.
+# ua-parser / ua-parser-builtins / user-agents match the versions inside the course Spark pack
+# (see spark_env/environment.yml), so offline ground truth and Spark parse UAs identically.
+confluent-kafka==2.16.2
+IP2Location==8.11.0
+psycopg2-binary==2.9.13
+streamlit==1.67.0          # dashboard (brings pandas 3.1.2, altair 6.3.0, pyarrow 26.0.1)
+ua-parser==1.0.2
+ua-parser-builtins==202606
+user-agents==2.2.0

@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-01T01:43:07+00:00",
+  "generator": "scripts/t1_extract_reference.py",
+  "source": {
+    "path": "data/raw/crawl-state.sqlite3",
+    "sha256_before": "0312912e312c73c8991a3e576f123afebdf7535b0a2112674edc1d39c2be8b67",
+    "sha256_after": "0312912e312c73c8991a3e576f123afebdf7535b0a2112674edc1d39c2be8b67",
+    "row_counts": {
+      "results": 18647,
+      "candidate_urls": 57734,
+      "products": 19417
+    }
+  },
+  "outputs": {
+    "products.csv": {
+      "rows": 18647,
+      "source_table": "results",
+      "columns": [
+        "product_id",
+        "name",
+        "sku",
+        "attribute_set_id",
+        "attribute_set",
+        "type_id",
+        "price",
+        "min_price",
+        "max_price",
+        "min_price_format",
+        "max_price_format",
+        "gold_weight",
+        "none_metal_weight",
+        "fixed_silver_weight",
+        "material_design",
+        "qty",
+        "collection",
+        "collection_id",
+        "product_type",
+        "product_type_value",
+        "category",
+        "category_name",
+        "store_code",
+        "platinum_palladium_info_in_alloy",
+        "bracelet_without_chain",
+        "show_popup_quantity_eternity",
+        "visible_contents",
+        "gender",
+        "configure_mode",
+        "included_chain_weight",
+        "source_url",
+        "react_data_url",
+        "crawled_at"
+      ],
+      "sha256": "58a865d4946dcdd894d772c78c757b09a13b848d909445d319104f2d72fedf96"
+    },
+    "product_urls.csv": {
+      "rows": 57734,
+      "source_table": "candidate_urls",
+      "columns": [
+        "product_id",
+        "url",
+        "host",
+        "event_collection",
+        "priority",
+        "is_non_production_host",
+        "in_catalog"
+      ],
+      "sha256": "acc88d595953ca7bd45ff42248917b5410c73569749904bb67266bb593db17fc"
+    },
+    "product_crawl_status.csv": {
+      "rows": 19417,
+      "source_table": "products",
+      "columns": [
+        "product_id",
+        "status",
+        "attempts",
+        "last_error",
+        "updated_at"
+      ],
+      "sha256": "2ee9f078f2bc36542043453621d0475535563cd6201bbd814276bf1df7dc832d"
+    }
+  },
+  "payload_problems": []
+}

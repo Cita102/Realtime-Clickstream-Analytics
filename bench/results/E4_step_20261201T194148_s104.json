@@ -1,0 +1,97 @@
+{
+ "exp": "E4_step",
+ "label": "E4 step 400 ev/s",
+ "run_id": "20261201T194148_s104",
+ "created_at": "2026-12-01T12:46:04+00:00",
+ "hardware": {
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "host_logical_cpus": "20",
+  "host_ram_gb": "15.7",
+  "docker_vm": "20 CPUs, 10429509632 B",
+  "os": "Windows-11-10.0.26300-SP0",
+  "versions": "Spark 3.5.7 (Scala 2.12, Java 17), Python 3.10.13 (Spark), Kafka cp-kafka 7.6.1 x3, PostgreSQL 16.3, Hadoop 3.3.6 (1 NodeManager, 1 DataNode)"
+ },
+ "settings": {
+  "master": "yarn client",
+  "executors": 2,
+  "executor_cores": 2,
+  "executor_memory": "1g",
+  "maxOffsetsPerTrigger": null,
+  "checkpoints": "hdfs",
+  "queries": 5,
+  "anomalies": "none",
+  "latency_every": 0,
+  "trigger_s": 10
+ },
+ "input": {
+  "records": 72000,
+  "target_rate_ev_s": 400.0,
+  "achieved_rate_ev_s": 378.5,
+  "send_wall_s": 190.2
+ },
+ "batch_duration_ms": {
+  "agg_browser_os": {
+   "n": 20,
+   "p50": 5714,
+   "p95": 6855,
+   "p99": 6979,
+   "max": 6979,
+   "over_trigger": 0
+  },
+  "agg_country_store": {
+   "n": 20,
+   "p50": 6073,
+   "p95": 6967,
+   "p99": 7378,
+   "max": 7378,
+   "over_trigger": 0
+  },
+  "agg_product": {
+   "n": 20,
+   "p50": 4609,
+   "p95": 6525,
+   "p99": 7175,
+   "max": 7175,
+   "over_trigger": 0
+  },
+  "agg_referrer": {
+   "n": 20,
+   "p50": 3935,
+   "p95": 4874,
+   "p99": 6181,
+   "max": 6181,
+   "over_trigger": 0
+  },
+  "quarantine": {
+   "n": 20,
+   "p50": 1300,
+   "p95": 4096,
+   "p99": 4735,
+   "max": 4735,
+   "over_trigger": 0
+  }
+ },
+ "lag_offsets_behind": {
+  "batches": 20,
+  "first_third_mean": 0,
+  "last_third_mean": 0,
+  "max": 0,
+  "final": 0
+ },
+ "e2e_latency_ms_pooled": {
+  "n": 72000,
+  "p50": 9623,
+  "p95": 14515,
+  "p99": 15764,
+  "max": 16764
+ },
+ "method": "pooled record-level latency = sink_commit_at(agg_product batch) - Kafka CreateTime(record); nearest-index quantiles; host/VM clock skew 0..+180 ms (G6) not subtracted",
+ "verdict": {
+  "worst_query_batch_p95_ms": 6967,
+  "p95_below_trigger": true,
+  "lag_grows": false,
+  "sustainable": true,
+  "rule": "sustainable = p95 batch duration of every query < trigger AND lag does not grow (last-third mean > max(1.5 x first-third mean, one trigger of input))"
+ },
+ "latency_records_complete": true
+}

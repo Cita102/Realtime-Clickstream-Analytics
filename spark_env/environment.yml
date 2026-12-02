@@ -1,0 +1,21 @@
+# Project Spark Python env: a copy of the course spark/environment.yml (never edited) plus only what the
+# pipeline needs: IP2Location (country lookup on executors) and psycopg2-binary (foreachBatch upsert).
+# UA libraries are pinned to the versions inside the course pack (conda-meta of spark/pyspark_conda_env.tar.gz)
+# and in requirements.txt, so host ground truth and Spark parse user agents identically.
+name: glamira_spark_env
+
+channels:
+  - conda-forge
+  - defaults
+
+dependencies:
+  - python=3.10.13
+  - conda-pack
+  - ua-parser=1.0.2
+  - ua-parser-builtins=202606
+  - user-agents=2.2.0
+  - pip
+  - pip:
+      - pyspark==3.5.7
+      - IP2Location==8.11.0
+      - psycopg2-binary==2.9.13

@@ -1,0 +1,63 @@
+{
+ "exp": "E2_producer_ceiling",
+ "created_at": "2026-12-01T12:24:55+00:00",
+ "hardware": {
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "host_logical_cpus": "20",
+  "host_ram_gb": "15.7",
+  "docker_vm": "20 CPUs, 10429509632 B",
+  "os": "Windows-11-10.0.26300-SP0",
+  "versions": "Spark 3.5.7 (Scala 2.12, Java 17), Python 3.10.13 (Spark), Kafka cp-kafka 7.6.1 x3, PostgreSQL 16.3, Hadoop 3.3.6 (1 NodeManager, 1 DataNode)"
+ },
+ "settings": {
+  "producer": "confluent-kafka 2.16.2, acks=all, idempotence, linger.ms=20, lz4, murmur2_random; single Python process on the Windows host -> 3 brokers (SASL)",
+  "records_per_rep": 150000,
+  "rate": "unlimited (--rate 1000000)",
+  "spark": "not running",
+  "trigger_s": null
+ },
+ "reps": [
+  {
+   "run_id": "20261201T192414_s61",
+   "acked": 150000,
+   "failed": 0,
+   "send_wall_s": 5.83,
+   "acked_per_s": 25712.0,
+   "acked_by_partition": {
+    "0": 50699,
+    "1": 49983,
+    "2": 49318
+   }
+  },
+  {
+   "run_id": "20261201T192428_s62",
+   "acked": 150000,
+   "failed": 0,
+   "send_wall_s": 4.12,
+   "acked_per_s": 36427.6,
+   "acked_by_partition": {
+    "0": 50699,
+    "1": 49983,
+    "2": 49318
+   }
+  },
+  {
+   "run_id": "20261201T192441_s63",
+   "acked": 150000,
+   "failed": 0,
+   "send_wall_s": 4.18,
+   "acked_per_s": 35904.9,
+   "acked_by_partition": {
+    "0": 50699,
+    "1": 49983,
+    "2": 49318
+   }
+  }
+ ],
+ "acked_per_s": {
+  "median": 35904.9,
+  "min": 25712.0,
+  "max": 36427.6
+ },
+ "note": "Ceiling of the replayer itself (plan generation + JSON encoding in Python + librdkafka). Any Spark rate above this cannot be produced by this tool."
+}

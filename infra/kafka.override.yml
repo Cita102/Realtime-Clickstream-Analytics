@@ -1,0 +1,21 @@
+# Layered on top of the course file kafka/00-setup/kafka/docker-compose.yml (never edited).
+# Use with an explicit project name so the existing volumes kafka_kafka_data_0..2 are reused:
+#   docker compose -p kafka -f <lab>/kafka/00-setup/kafka/docker-compose.yml -f infra/kafka.override.yml up -d kafka-0 kafka-1 kafka-2
+# Only adds two settings per broker:
+#   KAFKA_LOG_RETENTION_MS=-1  broker-default retention "forever": the volumes hold weeks-old data that the
+#                              default 7-day retention would delete within about a minute of start-up.
+#                              Pipeline topics set their own retention.ms at creation.
+#   KAFKA_HEAP_OPTS            512 MB heap instead of the 1 GB default, to fit the 10 GB WSL2 VM.
+services:
+  kafka-0:
+    environment:
+      - KAFKA_LOG_RETENTION_MS=-1
+      - KAFKA_HEAP_OPTS=-Xmx512m -Xms512m
+  kafka-1:
+    environment:
+      - KAFKA_LOG_RETENTION_MS=-1
+      - KAFKA_HEAP_OPTS=-Xmx512m -Xms512m
+  kafka-2:
+    environment:
+      - KAFKA_LOG_RETENTION_MS=-1
+      - KAFKA_HEAP_OPTS=-Xmx512m -Xms512m

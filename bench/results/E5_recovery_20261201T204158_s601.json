@@ -1,0 +1,43 @@
+{
+ "exp": "E5_recovery",
+ "run_id": "20261201T204158_s601",
+ "hardware": {
+  "host_cpu": "12th Gen Intel(R) Core(TM) i7-12700H",
+  "host_logical_cpus": "20",
+  "host_ram_gb": "15.7",
+  "docker_vm": "20 CPUs, 10429509632 B",
+  "os": "Windows-11-10.0.26300-SP0",
+  "versions": "Spark 3.5.7 (Scala 2.12, Java 17), Python 3.10.13 (Spark), Kafka cp-kafka 7.6.1 x3, PostgreSQL 16.3, Hadoop 3.3.6 (1 NodeManager, 1 DataNode)"
+ },
+ "settings": {
+  "master": "yarn client",
+  "executors": 2,
+  "executor_cores": 2,
+  "executor_memory": "1g",
+  "trigger_s": 10,
+  "maxOffsetsPerTrigger": 2000,
+  "checkpoints": "hdfs",
+  "anomalies": "invalid 1%, dup 2%, late-within 1%, late-beyond 0.5%",
+  "rate_ev_s": 200.0
+ },
+ "kill_at_utc": "2026-12-01T13:43:10.831050+00:00",
+ "last_batch_before_kill": {
+  "batch": 7,
+  "ended_utc": "2026-12-01T13:43:04.117000+00:00"
+ },
+ "first_batch_after_restart": {
+  "batch": 8,
+  "started_utc": "2026-12-01T13:44:36.991Z",
+  "input": 1998
+ },
+ "downtime_s": 92.9,
+ "catch_up": {
+  "batches": 21,
+  "records": 41966,
+  "seconds": 213.0,
+  "steady_threshold_rows": 1800.0,
+  "first_steady_batch": 29
+ },
+ "batch_ids_continuous": true,
+ "reconcile_result": "RESULT: PASS (69/69 checks equal); late-data test VALID"
+}

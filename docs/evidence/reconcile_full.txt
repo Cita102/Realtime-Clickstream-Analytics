@@ -1,0 +1,86 @@
+﻿run 20261201T234136_s801  plan b81a22a8b7e8…  acked=67808  local day=2026-12-01
+0. tables hold experiment 'g9_full', run 20261201T234136_s801: matches
+1. reports vs expected
+  r0 totals (all, bots, humans)                              EQUAL  ((18305, 7483, 10822))
+ [humans_only] day=2026-12-01
+  r1 top 10 products                                         EQUAL
+  r2 top 10 countries                                        EQUAL
+  r3 top 5 referrers                                         EQUAL
+  r4 stores, all 75 countries                                EQUAL
+  r5 hourly, all 3519 products                               EQUAL
+  r6 hourly per browser                                      EQUAL
+  r6 hourly per os                                           EQUAL
+ [all_traffic] day=2026-12-01
+  r1 top 10 products                                         EQUAL
+  r2 top 10 countries                                        EQUAL
+  r3 top 5 referrers                                         EQUAL
+  r4 stores, all 75 countries                                EQUAL
+  r5 hourly, all 5410 products                               EQUAL
+  r6 hourly per browser                                      EQUAL
+  r6 hourly per os                                           EQUAL
+2. rows per aggregate table vs offline aggregation
+  agg_product_views_hourly rows / sum(views)                 EQUAL  ((7486, 18305))
+  agg_country_store_views_hourly rows / sum(views)           EQUAL  ((385, 18305))
+  agg_referrer_views_hourly rows / sum(views)                EQUAL  ((3508, 18305))
+  agg_browser_os_views_hourly rows / sum(views)              EQUAL  ((51, 18305))
+3. quarantine by reason
+  events_quarantine                                          EQUAL  ({})
+5. country_name consistency
+  country codes with more than one name                      EQUAL  ([])
+4. dedup / watermark drops per query (from the Spark progress log)
+  quarantine: progress log covers all Kafka records (sum of numInputRows) EQUAL  (67808)
+  agg_product: progress log covers all Kafka records (sum of numInputRows) EQUAL  (67808)
+  agg_country_store: progress log covers all Kafka records (sum of numInputRows) EQUAL  (67808)
+  agg_referrer: progress log covers all Kafka records (sum of numInputRows) EQUAL  (67808)
+  agg_browser_os: progress log covers all Kafka records (sum of numInputRows) EQUAL  (67808)
+  agg_product: dropped duplicates (dedup operator)           EQUAL  (0)
+  agg_product: dropped by watermark (dedup operator)         EQUAL  (0)
+  agg_product: dropped by watermark (aggregation operator)   EQUAL  (0)
+  agg_country_store: dropped duplicates (dedup operator)     EQUAL  (0)
+  agg_country_store: dropped by watermark (dedup operator)   EQUAL  (0)
+  agg_country_store: dropped by watermark (aggregation operator) EQUAL  (0)
+  agg_referrer: dropped duplicates (dedup operator)          EQUAL  (0)
+  agg_referrer: dropped by watermark (dedup operator)        EQUAL  (0)
+  agg_referrer: dropped by watermark (aggregation operator)  EQUAL  (0)
+  agg_browser_os: dropped duplicates (dedup operator)        EQUAL  (0)
+  agg_browser_os: dropped by watermark (dedup operator)      EQUAL  (0)
+  agg_browser_os: dropped by watermark (aggregation operator) EQUAL  (0)
+   batches with data: 20; max batch duration ms: 11990; batches over the 10000 ms trigger: 1; max rows per batch: {'quarantine': 28489, 'agg_product': 28489, 'agg_country_store': 27785, 'agg_referrer': 28489, 'agg_browser_os': 28489}
+   late-data test: VALID
+6. Spark start offsets vs the run's first offsets
+  Spark's first offsets == run end_offsets_before            EQUAL  ({'glamira.events.raw': {'0': 2786388, '1': 2757808, '2': 2720212}})
+7. pipeline_batch_metrics: one row per real batch (G6)
+  rows == real batches in the progress log (same 20 keys)    EQUAL
+  input_rows per batch == progress numInputRows              EQUAL
+  agg_product rows without e2e latency                       EQUAL  ([])
+8. dashboard data functions (dashboard/data.py) vs expected (G7)
+  dash.totals                                                EQUAL  ((18305, 7483, 10822))
+ [humans_only]
+  dash.top_products (R1)                                     EQUAL
+  dash.top_countries (R2)                                    EQUAL
+  dash.top_referrers (R3, N=5)                               EQUAL
+  dash.countries_with_views == R4 countries                  EQUAL
+  dash.products_with_views == R5 products                    EQUAL
+  dash.country_stores (R4), day, all 75 countries            EQUAL
+  dash.browser_hourly (R6), day                              EQUAL
+  dash.os_hourly (R6), day                                   EQUAL
+  dash.country_stores (R4), ALL DATA, all 75 countries       EQUAL
+  dash.browser_hourly (R6), ALL DATA                         EQUAL
+  dash.os_hourly (R6), ALL DATA                              EQUAL
+  dash.top_countries (R2), ALL DATA                          EQUAL
+  dash.product_hourly (R5), all 3519 products                EQUAL
+ [all_traffic]
+  dash.top_products (R1)                                     EQUAL
+  dash.top_countries (R2)                                    EQUAL
+  dash.top_referrers (R3, N=5)                               EQUAL
+  dash.countries_with_views == R4 countries                  EQUAL
+  dash.products_with_views == R5 products                    EQUAL
+  dash.country_stores (R4), day, all 75 countries            EQUAL
+  dash.browser_hourly (R6), day                              EQUAL
+  dash.os_hourly (R6), day                                   EQUAL
+  dash.country_stores (R4), ALL DATA, all 75 countries       EQUAL
+  dash.browser_hourly (R6), ALL DATA                         EQUAL
+  dash.os_hourly (R6), ALL DATA                              EQUAL
+  dash.top_countries (R2), ALL DATA                          EQUAL
+  dash.product_hourly (R5), all 5410 products                EQUAL
+RESULT: PASS (69/69 checks equal); late-data test VALID

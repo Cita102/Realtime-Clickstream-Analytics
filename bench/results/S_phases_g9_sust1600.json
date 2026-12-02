@@ -1,0 +1,119 @@
+{
+ "experiment": "g9_sust1600",
+ "trigger_s": 10,
+ "watermark_s": 600,
+ "first_data_batch_utc": "2026-12-01T16:25:00+00:00",
+ "queries": {
+  "agg_browser_os": {
+   "filling_0_600s": {
+    "batches": 59,
+    "dur_p50_ms": 5129,
+    "dur_p95_ms": 8355,
+    "dur_max_ms": 21451,
+    "over_trigger": 1,
+    "rows": 1041315,
+    "dedup_state_rows_max": 1041315
+   },
+   "full_after_600s": {
+    "batches": 12,
+    "dur_p50_ms": 10265,
+    "dur_p95_ms": 15842,
+    "dur_max_ms": 22069,
+    "over_trigger": 6,
+    "rows": 208846,
+    "dedup_state_rows_max": 1250161
+   }
+  },
+  "agg_country_store": {
+   "filling_0_600s": {
+    "batches": 59,
+    "dur_p50_ms": 6730,
+    "dur_p95_ms": 8967,
+    "dur_max_ms": 27484,
+    "over_trigger": 2,
+    "rows": 1041315,
+    "dedup_state_rows_max": 1041315
+   },
+   "full_after_600s": {
+    "batches": 11,
+    "dur_p50_ms": 12464,
+    "dur_p95_ms": 17663,
+    "dur_max_ms": 17663,
+    "over_trigger": 11,
+    "rows": 211562,
+    "dedup_state_rows_max": 1252877
+   }
+  },
+  "agg_product": {
+   "filling_0_600s": {
+    "batches": 60,
+    "dur_p50_ms": 4608,
+    "dur_p95_ms": 8257,
+    "dur_max_ms": 17781,
+    "over_trigger": 1,
+    "rows": 1041315,
+    "dedup_state_rows_max": 1041315
+   },
+   "full_after_600s": {
+    "batches": 11,
+    "dur_p50_ms": 11311,
+    "dur_p95_ms": 25443,
+    "dur_max_ms": 25443,
+    "over_trigger": 10,
+    "rows": 186898,
+    "dedup_state_rows_max": 1228213
+   }
+  },
+  "agg_referrer": {
+   "filling_0_600s": {
+    "batches": 60,
+    "dur_p50_ms": 4438,
+    "dur_p95_ms": 7957,
+    "dur_max_ms": 19020,
+    "over_trigger": 2,
+    "rows": 1041315,
+    "dedup_state_rows_max": 1041315
+   },
+   "full_after_600s": {
+    "batches": 11,
+    "dur_p50_ms": 11072,
+    "dur_p95_ms": 23466,
+    "dur_max_ms": 23466,
+    "over_trigger": 8,
+    "rows": 185535,
+    "dedup_state_rows_max": 1226850
+   }
+  },
+  "quarantine": {
+   "filling_0_600s": {
+    "batches": 60,
+    "dur_p50_ms": 1388,
+    "dur_p95_ms": 5310,
+    "dur_max_ms": 10602,
+    "over_trigger": 1,
+    "rows": 1041315,
+    "dedup_state_rows_max": null
+   },
+   "full_after_600s": {
+    "batches": 14,
+    "dur_p50_ms": 5723,
+    "dur_p95_ms": 11493,
+    "dur_max_ms": 12694,
+    "over_trigger": 2,
+    "rows": 224240,
+    "dedup_state_rows_max": null
+   }
+  }
+ },
+ "dedup_state": {
+  "final_rows": 1228213,
+  "max_rows": 1228213,
+  "records_read": 1228213,
+  "evicted_rows": 0,
+  "reached_steady_state": false,
+  "note": "steady state ~ rate x 1200 s (expiry event_time + 10 min, evicted when watermark = max event time - 10 min passes it); runs shorter than ~20 min never evict"
+ },
+ "full_phase_worst_p95_ms": 25443,
+ "full_phase_over_trigger": 37,
+ "sustained_under_trigger": false
+}

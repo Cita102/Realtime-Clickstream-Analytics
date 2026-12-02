@@ -1,0 +1,25 @@
+﻿[11:03:42 PM] reset g8_e5 -> g9_sust800
+
+experiment registered: g9_sust800 (checkpoint root hdfs://namenode/user/spark/checkpoints/g9_sust800)
+  -> Deleted /user/spark/checkpoints/g8_e5 (exit 0)
+reset done
+[11:05:14 PM] pipeline ready: 5 queries
+[11:20:27 PM] replay done: run 20261201T230520_s701
+[11:21:44 PM] pipeline stopped: PIPE|stop|idle=60s runtime=1003s
+{"exp": "S_sustained", "label": "sustained 15 min at 800 ev/s, fresh pipeline", "input": {"records": 720000, "target_rate_ev_s": 800.0, "achieved_rate_ev_s": 831.2, "send_wall_s": 866.3}, "lag_offsets_behind": {"batches": 87, "first_third_mean": 0, "last_third_mean": 0, "max": 0, "final": 0}, "e2e_latency_ms_pooled": {"n": 720000, "p50": 10199, "p95": 22103, "p99": 22384, "max": 23377}, "verdict": {"worst_query_batch_p95_ms": 7209, "p95_below_trigger": true, "lag_grows": false, "sustainable": true, "rule": "sustainable = p95 batch duration of every query < trigger AND lag does not grow (last-third mean > max(1.5 x first-third mean, one trigger of input))"}}
+agg_product batch ms: {'n': 87, 'p50': 4325, 'p95': 6732, 'p99': 6999, 'max': 16637, 'over_trigger': 1} -> bench\results\S_sustained_20261201T230520_s701.json
+
+
+[11:21:59 PM] reset g9_sust800 -> g9_sust1600
+
+experiment registered: g9_sust1600 (checkpoint root hdfs://namenode/user/spark/checkpoints/g9_sust1600)
+  -> Deleted /user/spark/checkpoints/g9_sust800 (exit 0)
+reset done
+[11:23:26 PM] pipeline ready: 5 queries
+[11:39:09 PM] replay done: run 20261201T232333_s702
+[11:39:26 PM] pipeline stopped: PIPE|stop|idle=61s runtime=911s
+WARNING: pooled latency covers 1228213 of 1440000 records: the pipeline has not finished this run's batches yet; re-run after it drains
+{"exp": "S_sustained", "label": "sustained 15 min at 1600 ev/s, fresh pipeline", "input": {"records": 1440000, "target_rate_ev_s": 1600.0, "achieved_rate_ev_s": 1681.4, "send_wall_s": 856.4}, "lag_offsets_behind": {"batches": 71, "first_third_mean": 0, "last_third_mean": 0, "max": 0, "final": 0}, "e2e_latency_ms_pooled": {"n": 1228213, "p50": 11643, "p95": 23091, "p99": 26134, "max": 40144}, "verdict": {"worst_query_batch_p95_ms": 13635, "p95_below_trigger": false, "lag_grows": false, "sustainable": false, "rule": "sustainable = p95 batch duration of every query < trigger AND lag does not grow (last-third mean > max(1.5 x first-third mean, one trigger of input))"}}
+agg_product batch ms: {'n': 71, 'p50': 4918, 'p95': 11925, 'p99': 17781, 'max': 25443, 'over_trigger': 11} -> bench\results\S_sustained_20261201T232333_s702.json
+
+

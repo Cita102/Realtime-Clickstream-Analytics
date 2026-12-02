@@ -1,0 +1,119 @@
+// Glamira streaming project: PostgreSQL schema (course deliverable, paste into https://dbdiagram.io)
+// Source of truth: sql/ddl.sql. Keep the two in sync.
+// Refs marked "logical" are NOT enforced by foreign keys: aggregates must accept product_ids that are
+// missing from the catalog (about 2% of real views), and country/store come from the event stream.
+
+Project glamira_streaming {
+  database_type: 'PostgreSQL'
+  Note: '''
+  Kafka (glamira.events.raw) -> Spark Structured Streaming -> these tables -> Streamlit.
+  Spark writes 1-hour event-time windows in update mode; the sink overwrites views (idempotent).
+  Daily reports = SUM of hourly rows over the Asia/Ho_Chi_Minh day (sql/reports.sql).
+  is_bot is part of every aggregate key: dashboard defaults to humans, "all traffic" = both values.
+  '''
+}
+
+Table dim_product {
+  product_id   text [pk]
+  name         text [not null]
+  sku          text
+  product_type text [note: "crawler '-1' loaded as NULL"]
+  gender       text [note: "crawler 'false' loaded as NULL"]
+  Note: 'Real Glamira catalog, 18,647 products (data/reference/products.csv)'
+}
+
+Table agg_product_views_hourly {
+  window_start timestamptz [not null]
+  product_id   text        [not null]
+  is_bot       boolean     [not null]
+  views        bigint      [not null, note: 'running count of the window; overwritten on upsert']
+  updated_at   timestamptz [not null, default: `now()`]
+  indexes {
+    (window_start, product_id, is_bot) [pk]
+    (product_id, window_start) [name: 'agg_product_views_hourly_product_idx', note: 'report 5']
+  }
+  Note: 'Reports 1 and 5'
+}
+
+Table agg_country_store_views_hourly {
+  window_start timestamptz [not null]
+  country_code text        [not null, note: "'XX' = unresolvable IP"]
+  country_name text        [not null]
+  store_id     text        [not null]
+  is_bot       boolean     [not null]
+  views        bigint      [not null]
+  updated_at   timestamptz [not null, default: `now()`]
+  indexes {
+    (window_start, country_code, store_id, is_bot) [pk]
+  }
+  Note: 'Reports 2 and 4 (country from IP via IP2Location LITE DB5)'
+}
+
+Table agg_referrer_views_hourly {
+  window_start timestamptz [not null]
+  referrer_url text        [not null, note: "query/fragment removed; '(direct)' for empty"]
+  is_bot       boolean     [not null]
+  views        bigint      [not null]
+  updated_at   timestamptz [not null, default: `now()`]
+  indexes {
+    (window_start, referrer_url, is_bot) [pk]
+  }
+  Note: 'Report 3'
+}
+
+Table agg_browser_os_views_hourly {
+  window_start timestamptz [not null]
+  browser      text        [not null]
+  os           text        [not null]
+  is_bot       boolean     [not null]
+  views        bigint      [not null]
+  updated_at   timestamptz [not null, default: `now()`]
+  indexes {
+    (window_start, browser, os, is_bot) [pk]
+  }
+  Note: 'Report 6 (user_agents 2.2.0 / ua-parser 1.0.2)'
+}
+
+Table events_quarantine {
+  kafka_partition int    [not null]
+  kafka_offset    bigint [not null]
+  reason          text   [not null, note: 'INVALID_JSON, MISSING_ID, MISSING_TIME_STAMP, TIME_STAMP_OUT_OF_RANGE, MISSING_PRODUCT_ID, NON_NUMERIC_PRODUCT_ID']
+  raw_value       text   [note: 'may contain a real IP (PII)']
+  kafka_ts        timestamptz
+  ingested_at     timestamptz [not null, default: `now()`]
+  indexes {
+    (kafka_partition, kafka_offset) [pk, note: 'replay-safe']
+  }
+}
+
+Table experiment {
+  name            text        [pk]
+  checkpoint_root text        [not null]
+  run_id          text        [note: 'replay run whose output the pipeline tables hold']
+  started_at      timestamptz [not null, default: `now()`]
+  Note: 'One row per experiment, never truncated. reset_experiment.py --new creates it; replay.py --experiment sets run_id; reconcile.py refuses a run that is not the latest experiment.'
+}
+
+Table pipeline_batch_metrics {
+  query_name        text   [not null]
+  batch_id          bigint [not null]
+  input_rows        bigint
+  output_rows       bigint
+  batch_duration_ms bigint
+  e2e_p50_ms        bigint
+  e2e_p95_ms        bigint
+  e2e_p99_ms        bigint
+  committed_at      timestamptz [not null, default: `now()`]
+  sink_commit_at     timestamptz [note: 'agg_product: right after the upsert committed (pooled latency, G8)']
+  start_offsets      text        [note: 'batch Kafka offset range (JSON)']
+  end_offsets        text
+  offsets_behind_max bigint      [note: 'Kafka source maxOffsetsBehindLatest']
+  latency_read_ms    bigint      [note: 'cost of the in-pipeline latency read']
+  indexes {
+    (query_name, batch_id) [pk]
+  }
+  Note: 'One row per REAL batch (input > 0). e2e_* only for agg_product: commit time of the upsert minus Kafka CreateTime, exact quantiles over the batch records.'
+}
+
+// logical (not enforced)
+Ref: agg_product_views_hourly.product_id > dim_product.product_id
