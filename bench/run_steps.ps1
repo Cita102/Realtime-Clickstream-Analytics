@@ -3,7 +3,7 @@
   E4 step load: run one replay per rate (no anomalies), ~StepSeconds each, with a drain pause between steps.
   The pipeline must already be running. Appends "rate<TAB>run_id" lines to runs\<Label>\steps.tsv.
 .EXAMPLE
-  powershell -File .\bench\run_steps.ps1 -Label g8_e4 -Rates 50,100,200,400,800
+  powershell -File .\bench\run_steps.ps1 -Label steps_1 -Rates 50,100,200,400,800
 #>
 param([string]$Label, [string]$Rates, [int]$StepSeconds = 180, [int]$PauseSeconds = 45, [int]$SeedBase = 100)
 $ErrorActionPreference = 'Continue'
@@ -16,7 +16,7 @@ $log = Join-Path $Project "runs\$Label\steps.tsv"
 $i = 0
 foreach ($r in $rateList) {
     $i++
-    $out = Join-Path $Project "docs\progress\G8_logs\step_${Label}_${r}_$i.txt"
+    $out = Join-Path $Project "runs\logs\step_${Label}_${r}_$i.txt"
     & (Join-Path $Project '.venv\Scripts\python.exe') -m clickstream.kafka.replay `
         --count ($r * $StepSeconds) --rate $r --seed ($SeedBase + $i) *> $out
     $run = (Select-String -Path $out -Pattern '"run_id": "([^"]+)"' | Select-Object -Last 1).Matches.Groups[1].Value

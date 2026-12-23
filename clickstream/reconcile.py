@@ -1,12 +1,12 @@
 """Reconcile the pipeline's Postgres output for one replay run against that run's ground truth.
 
-Checks (G5 acceptance):
+Checks:
   1. every report function in sql/reports.sql (both bot variants, all countries, all products) == expected_<run>.json
   2. rows per aggregate table == the offline aggregation of the same plan (clickstream/serving/check_reports_sql.aggregates)
   3. events_quarantine by reason == injected invalid records
   4. per aggregate query: dedup-operator dropped duplicates == injected duplicates,
      dedup-operator dropped-by-watermark == injected too-late, aggregation-operator dropped-by-watermark == 0
-  5. country_name consistency (G3 should-fix 3): 0 country codes with more than one name
+  5. country_name consistency: 0 country codes with more than one name
   6. Spark started at the run's first offsets
 Late-test validity: the too-late result is VALID only if the dedup counts
 match or, if they don't, the progress log shows no batch exceeded the trigger interval; otherwise NOT VALID.
@@ -201,7 +201,7 @@ def main():
         start = {t: dict(sorted(m.items())) for t, m in start.items()}
     check("Spark's first offsets == run end_offsets_before", start, want)
 
-    print("7. pipeline_batch_metrics: one row per real batch (G6)")
+    print("7. pipeline_batch_metrics: one row per real batch")
     conn = connect()
     with conn.cursor() as cur:
         cur.execute("SELECT query_name, batch_id, input_rows, e2e_p50_ms FROM pipeline_batch_metrics")
@@ -213,7 +213,7 @@ def main():
     missing = [k for k, v in table.items() if k[0] == "agg_product" and v[1] is None]
     check("agg_product rows without e2e latency", missing, [])
 
-    print("8. dashboard data functions (dashboard/data.py) vs expected (G7)")
+    print("8. dashboard data functions (dashboard/data.py) vs expected")
     compare_dashboard(exp, day)
 
     print(f"RESULT: {'PASS' if all(results) else 'FAIL'} ({sum(results)}/{len(results)} checks equal); late-data test {validity}")

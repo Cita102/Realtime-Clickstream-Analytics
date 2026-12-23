@@ -1,5 +1,5 @@
-"""G5 pipeline: Kafka -> validate -> (quarantine) and -> watermark -> dedup(id) -> views -> enrich -> 1 h windows
--> update mode -> overwrite-upsert into the 4 aggregate tables. One checkpoint dir per query (locked design).
+"""Pipeline: Kafka -> validate -> (quarantine) and -> watermark -> dedup(id) -> views -> enrich -> 1 h windows
+-> update mode -> overwrite-upsert into the 4 aggregate tables. One checkpoint dir per query.
 
   run_local.sh spark_jobs/pipeline_job.py --checkpoint-root /data/checkpoints/<experiment> \
       --progress-out /project/runs/<label>/spark_progress.jsonl [--starting-offsets latest] [--max-offsets 1000]
@@ -38,7 +38,8 @@ def validated(spark, args):
 
 
 def enriched_views(spark, args):
-    """Deduplicate ALL valid events by id within the watermark (that operator also drops too-late rows, G4 S2),
+    """Deduplicate ALL valid events by id within the watermark (that operator also drops too-late rows,
+    see tests/spark/check_late_data_dedup.py),
     then keep views and enrich them."""
     v = (validated(spark, args).where("reason IS NULL")
          .select(F.col("e.id").alias("id"), F.col("e.collection").alias("collection"),
@@ -109,16 +110,18 @@ def _int(v):
         return None
 
 
+def _as_json(offsets):
+    return offsets if offsets is None or isinstance(offsets, str) else json.dumps(offsets)
+
+
 def batch_latency(spark, c):
     """e2e latency quantiles of one agg_product batch: read the batch's exact Kafka offset range for the records'
     CreateTime, subtract from the batch's commit time (recorded in foreachBatch). None if not computable."""
     commit = COMMIT_TIME.get(c["batch"])
     if commit is None or not c["start"] or not c["end"]:
         return None, None, None
-    def as_json(o):
-        return o if isinstance(o, str) else json.dumps(o)
     rows = (spark.read.format("kafka").options(**KAFKA_OPTIONS)
-            .option("startingOffsets", as_json(c["start"])).option("endingOffsets", as_json(c["end"]))
+            .option("startingOffsets", _as_json(c["start"])).option("endingOffsets", _as_json(c["end"]))
             .load().select((F.col("timestamp").cast("double") * 1000).alias("ts_ms")).collect())
     return latency_quantiles_ms(commit, [r["ts_ms"] for r in rows])
 
@@ -133,12 +136,11 @@ def record_metric(spark, c):
         if LATENCY_EVERY and c["batch"] % LATENCY_EVERY == 0:
             t = time.time()
             p50, p95, p99 = batch_latency(spark, c)
-            read_ms = int((time.time() - t) * 1000)   # G6 Q3: the measurement's own cost
-    as_json = (lambda o: None if o is None else (o if isinstance(o, str) else json.dumps(o)))
+            read_ms = int((time.time() - t) * 1000)   # the measurement's own cost
     write_batch_metric({"query": c["query"], "batch": c["batch"], "input": c["input"],
                         "output": OUTPUT_ROWS.get((c["query"], c["batch"])), "dur_ms": c["dur_ms"],
                         "p50": p50, "p95": p95, "p99": p99, "commit_s": commit,
-                        "start": as_json(c["start"]), "end": as_json(c["end"]), "behind": c.get("behind"),
+                        "start": _as_json(c["start"]), "end": _as_json(c["end"]), "behind": c.get("behind"),
                         "read_ms": read_ms})
 
 
@@ -165,7 +167,7 @@ def monitor(spark, queries, out_path, idle_stop_s, max_runtime_s, stop_event):
                         print(f"PIPE|{c['query']}|batch={c['batch']} input={c['input']} dur_ms={c['dur_ms']} "
                               f"wm={c['watermark']} ops={c['ops']}", flush=True)
             now = time.time()
-            # a batch still running is busy, not idle (G9: a slow batch > idle_stop_s stopped the 1,600 ev/s run)
+            # a batch still running is busy, not idle (a slow batch > idle_stop_s stopped the 1,600 ev/s run)
             if any(q.isActive and q.status.get("isTriggerActive") for q in queries):
                 last_input = now
             if (got_data and now - last_input > idle_stop_s) or now - t0 > max_runtime_s:

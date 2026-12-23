@@ -1,8 +1,8 @@
-"""Offline ground truth for the 6 course reports over the ORIGINAL real window -> data/real/expected_reports.json.
+"""Offline ground truth for the 6 reports over the ORIGINAL real window -> data/real/expected_reports.json.
 
-Plain Python, no Spark. The Spark output for an unshifted replay of the export must equal these numbers
-(G5/G7 reconciliation). Two variants are written because the bot policy is an owner decision (G1):
-  all_traffic  - every valid view_product_detail event (course definition of a view)
+Plain Python, no Spark. The Spark output for an unshifted replay of the export must equal these numbers.
+Two variants are written because crawlers are kept and marked, never silently dropped:
+  all_traffic  - every valid view_product_detail event (the brief's definition of a view)
   humans_only  - same, minus user agents that user_agents/ua-parser flag as bots
 "Today" = the Asia/Ho_Chi_Minh day; the whole real window falls on 2026-10-19 (+07).
 Ranking: views desc, then key asc. `cutoff_ties` = items beyond N with the same views as item N.
@@ -14,8 +14,20 @@ import hashlib
 import json
 from collections import Counter, defaultdict
 
-from clickstream.rules import (EXPORT, PRODUCTS_CSV, VIEW, as_spark_long, as_spark_string, country, hour_start_utc,
-                               iso_local, normalize_referrer, parse_ua, read_events, reject_reason)
+from clickstream.rules import (
+    EXPORT,
+    PRODUCTS_CSV,
+    VIEW,
+    as_spark_long,
+    as_spark_string,
+    country,
+    hour_start_utc,
+    iso_local,
+    normalize_referrer,
+    parse_ua,
+    read_events,
+    reject_reason,
+)
 
 
 def top(counter, n):
@@ -101,15 +113,14 @@ def view_rows(events):
 
 
 RULES = {
-            "view": "collection == 'view_product_detail' AND valid (id, integer time_stamp, numeric product_id)",
-            "today": "Asia/Ho_Chi_Minh (+07:00) calendar day; hours are 1-hour tumbling windows on time_stamp (UTC), "
-                     "labelled in +07",
-            "country": "IP2Location LITE DB5; '-', 'INVALID IP ADDRESS', 'IPV6 ADDRESS MISSING IN IPV4 BIN' -> XX/Unknown",
-            "referrer": "query string and fragment removed; empty -> '(direct)'",
-            "browser_os": "user_agents 2.2.0 / ua-parser 1.0.2 family names; empty UA -> 'Unknown'",
-            "bots": "user_agents is_bot (ua-parser device family 'Spider')",
-            "dedup": "by id (no duplicate ids exist in the export)",
-            "ranking": "views DESC, key ASC",
+    "view": "collection == 'view_product_detail' AND valid (id, integer time_stamp, numeric product_id)",
+    "today": "Asia/Ho_Chi_Minh (+07:00) calendar day; hours are 1-hour tumbling windows on time_stamp (UTC), "
+             "labelled in +07",
+    "country": "IP2Location LITE DB5; '-', 'INVALID IP ADDRESS', 'IPV6 ADDRESS MISSING IN IPV4 BIN' -> XX/Unknown",
+    "referrer": "query string and fragment removed; empty -> '(direct)'",
+    "browser_os": "user_agents 2.2.0 / ua-parser 1.0.2 family names; empty UA -> 'Unknown'",
+    "bots": "user_agents is_bot (ua-parser device family 'Spider')",
+    "dedup": "by id (no duplicate ids exist in the export)",
 }
 
 
@@ -120,16 +131,7 @@ def main():
     out = {
         "source": {"file": "data/real/product_view.jsonl",
                    "sha256": hashlib.sha256(EXPORT.read_bytes()).hexdigest()},
-        "rules": {
-            "view": "collection == 'view_product_detail' AND valid (id, integer time_stamp, numeric product_id)",
-            "today": "Asia/Ho_Chi_Minh (+07:00) calendar day; hours are 1-hour tumbling windows on time_stamp (UTC), "
-                     "labelled in +07",
-            "country": "IP2Location LITE DB5; '-', 'INVALID IP ADDRESS', 'IPV6 ADDRESS MISSING IN IPV4 BIN' -> XX/Unknown",
-            "referrer": "query string and fragment removed; empty -> '(direct)'",
-            "browser_os": "user_agents 2.2.0 / ua-parser 1.0.2 family names; empty UA -> 'Unknown'",
-            "bots": "user_agents is_bot (ua-parser device family 'Spider')",
-            "dedup": "by id (no duplicate ids exist in the export)",
-        },
+        "rules": RULES,
         "rejected_views": dict(rejected),
         "all_traffic": build(rows, names),
         "humans_only": build([r for r in rows if not r["bot"]], names),

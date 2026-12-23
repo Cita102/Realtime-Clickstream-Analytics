@@ -1,9 +1,9 @@
 <#
 .SYNOPSIS
-  E5 recovery on YARN: live anomaly replay, kill the Spark driver mid-run, resubmit on the SAME HDFS checkpoints,
+  Recovery on YARN (benchmark E5): live anomaly replay, kill the Spark driver mid-run, resubmit on the SAME HDFS checkpoints,
   then measure downtime / catch-up (bench/recovery_metrics.py) and reconcile exactly (clickstream/reconcile.py).
 .EXAMPLE
-  powershell -File .\bench\recovery_test.ps1 -Experiment g8_e5 -Prev g8_trig2
+  powershell -File .\bench\recovery_test.ps1 -Experiment recovery_1 -Prev demo
 #>
 param([string]$Experiment, [string]$Prev, [int]$Rate = 200, [int]$Seconds = 240, [int]$Seed = 601,
       [int]$KillAfterS = 80, [int]$OutageS = 30)
@@ -12,9 +12,9 @@ $env:PYTHONIOENCODING = 'utf-8'
 $P = Split-Path -Parent $PSScriptRoot
 Set-Location $P
 $py = Join-Path $P '.venv\Scripts\python.exe'
-$logs = Join-Path $P 'docs\progress\G8_logs'
+$logs = Join-Path $P 'runs\logs'
 New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment") | Out-Null
-$name = 'g8-e5-driver'
+$name = 'recovery-test-driver'
 $maxOffsets = [int]($Rate * 30 / 3)     # catch-up rule: avg_rate x trigger_wait_s / 3
 
 function Start-Pipeline($part) {

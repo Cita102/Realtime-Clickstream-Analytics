@@ -104,7 +104,7 @@ Table pipeline_batch_metrics {
   e2e_p95_ms        bigint
   e2e_p99_ms        bigint
   committed_at      timestamptz [not null, default: `now()`]
-  sink_commit_at     timestamptz [note: 'agg_product: right after the upsert committed (pooled latency, G8)']
+  sink_commit_at     timestamptz [note: 'agg_product: right after the upsert committed (pooled latency)']
   start_offsets      text        [note: 'batch Kafka offset range (JSON)']
   end_offsets        text
   offsets_behind_max bigint      [note: 'Kafka source maxOffsetsBehindLatest']

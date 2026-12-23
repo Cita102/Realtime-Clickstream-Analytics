@@ -1,18 +1,18 @@
-"""Business rules shared by the G1 profile and the offline expected reports.
+"""Business rules shared by the data profile, the offline ground truth and the Spark job.
 
-These are the rules the Spark job must implement (G4/G5), written in plain Python so the
-expected results can be computed without Spark. Spark-specific behaviour that matters for
-equality is mirrored on purpose and must be confirmed with fixtures in G4:
+Written in plain Python so the expected results can be computed without Spark. Country and referrer rules run
+inside the Spark UDF as they are; validation is re-implemented in spark_jobs/validate.py. Spark-specific behaviour
+that matters for equality is mirrored on purpose and confirmed by tests/spark/check_validation_fixtures.py:
   - `from_json` with an explicit schema: a StringType field holding a JSON number yields its
     text ("104414"); a LongType field holding a JSON string or float yields NULL.
 
 Ranking tie-break everywhere (offline, SQL, dashboard): ORDER BY views DESC, <key> ASC.
-It already matters on the real data (R2: GB = IT = 547).
+It matters on the real data (report 2: GB = IT = 547).
 """
 import json
 import re
 from datetime import datetime, timedelta, timezone
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
@@ -122,7 +122,7 @@ def country(ip):
     return _country_cached(s)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _country_cached(ip):
     try:
         rec = _ip_db.get_all(ip)
@@ -134,7 +134,7 @@ def _country_cached(ip):
     return code, name
 
 
-@lru_cache(maxsize=None)
+@cache
 def parse_ua(ua):
     """(browser_family, os_family, is_bot). Missing or empty UA -> ('Unknown', 'Unknown', False)."""
     if not ua:

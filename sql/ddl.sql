@@ -1,4 +1,4 @@
--- Glamira streaming project: PostgreSQL schema (G3). Idempotent: safe to run again.
+-- Glamira streaming project: PostgreSQL schema. Idempotent: safe to run again.
 -- is_bot is part of every aggregate primary key.
 -- All times are timestamptz (stored as UTC). "Today" is computed in sql/reports.sql in Asia/Ho_Chi_Minh.
 
@@ -91,9 +91,9 @@ CREATE TABLE IF NOT EXISTS pipeline_batch_metrics (
   committed_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (query_name, batch_id)
 );
--- G8: what the benchmark summariser needs to pool record-level latency per run
+-- What the benchmark summariser needs to pool record-level latency per run
 ALTER TABLE pipeline_batch_metrics ADD COLUMN IF NOT EXISTS sink_commit_at     TIMESTAMPTZ; -- agg_product: right after the upsert committed
 ALTER TABLE pipeline_batch_metrics ADD COLUMN IF NOT EXISTS start_offsets      TEXT;        -- the batch's Kafka offset range (JSON)
 ALTER TABLE pipeline_batch_metrics ADD COLUMN IF NOT EXISTS end_offsets        TEXT;
 ALTER TABLE pipeline_batch_metrics ADD COLUMN IF NOT EXISTS offsets_behind_max BIGINT;      -- consumer lag reported by the Kafka source
-ALTER TABLE pipeline_batch_metrics ADD COLUMN IF NOT EXISTS latency_read_ms    BIGINT;      -- cost of the in-pipeline latency read (G6 Q3)
+ALTER TABLE pipeline_batch_metrics ADD COLUMN IF NOT EXISTS latency_read_ms    BIGINT;      -- cost of the in-pipeline latency read 

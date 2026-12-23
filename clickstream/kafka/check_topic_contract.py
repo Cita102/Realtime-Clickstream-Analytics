@@ -16,7 +16,7 @@ from clickstream.rules import COURSE_FIELDS
 
 
 def main():
-    c = Consumer({**CLIENT, "group.id": f"g2-contract-{uuid.uuid4()}", "enable.auto.commit": False,
+    c = Consumer({**CLIENT, "group.id": f"topic-contract-check-{uuid.uuid4()}", "enable.auto.commit": False,
                   "auto.offset.reset": "earliest"})
     ends = {p: c.get_watermark_offsets(TopicPartition(TOPIC, p), timeout=15)[1] for p in range(PARTITIONS)}
     c.assign([TopicPartition(TOPIC, p, OFFSET_BEGINNING) for p in range(PARTITIONS)])

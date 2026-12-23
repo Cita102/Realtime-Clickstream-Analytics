@@ -8,9 +8,9 @@
 param([Parameter(Mandatory = $true)][string]$Script, [Parameter(ValueFromRemainingArguments = $true)]$Rest)
 $ErrorActionPreference = 'Continue'
 $Project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
-# Optional fixed container name (e.g. for the G5 restart test: docker kill <name>)
+# Optional fixed container name (e.g. for a restart test: docker kill <name>)
 $nameArgs = @(); if ($env:SPARK_CONTAINER_NAME) { $nameArgs = @('--name', $env:SPARK_CONTAINER_NAME) }
-# Optional master, e.g. local[4] (G6 comparison); run_local.sh defaults to local[2]
+# Optional master, e.g. local[4] ; run_local.sh defaults to local[2]
 if ($env:SPARK_MASTER) { $nameArgs += @('-e', "SPARK_MASTER=$($env:SPARK_MASTER)") }
 # Kafka / Postgres credentials for the driver (see .env.example)
 $envFile = Join-Path $Project '.env'; if (Test-Path $envFile) { $nameArgs += @('--env-file', $envFile) }

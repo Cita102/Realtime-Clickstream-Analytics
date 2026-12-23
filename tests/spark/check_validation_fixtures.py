@@ -1,4 +1,4 @@
-"""G4 fixture test: parse + validate (spark_jobs.validate) on hand-made Kafka rows. Prints a results table.
+"""Fixture test: parse + validate (spark_jobs.validate) on hand-made Kafka rows. Prints a results table.
 
 Run: scripts/spark/run_local.sh tests/spark/check_validation_fixtures.py
 """
@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from pyspark.sql import SparkSession
 from pyspark.sql.types import BinaryType, IntegerType, LongType, StructField, StructType, TimestampType
 
-from clickstream.rules import reason_for_raw   # the ground truth's rules, for the parity check
+from clickstream.rules import reason_for_raw  # the ground truth's rules, for the parity check
 from spark_jobs.validate import parse, with_reason
 
 K = 1796119200  # Kafka timestamp of every fixture: 2026-12-01 10:00:00 UTC
@@ -54,8 +54,8 @@ FIXTURES = [  # (name, raw value or None, expected reason or None = valid)
     ("view with non-numeric product_id", ev(product_id="PID-104414"), "NON_NUMERIC_PRODUCT_ID"),
     ("view with product_id as JSON number", ev(product_id=104414), None),
     ("listing page without product_id", ev(collection="view_listing_page", product_id=_DROP), None),
-    ("IPv6 ip (kept; country XX in G5)", ev(ip="2001:db8::1"), None),
-    ("private ip 10.0.0.1 (kept; XX in G5)", ev(ip="10.0.0.1"), None),
+    ("IPv6 ip (kept; country becomes XX)", ev(ip="2001:db8::1"), None),
+    ("private ip 10.0.0.1 (kept; country becomes XX)", ev(ip="10.0.0.1"), None),
     ("option as object", ev(option={"alloy": "", "diamond": ""}), None),
     ("extra unknown field", json.dumps({**json.loads(ev()), "user_id_db": "x"}), None),
     ("missing user_agent", ev(user_agent=_DROP), None),
@@ -67,14 +67,14 @@ KAFKA_SCHEMA = StructType([StructField("partition", IntegerType()), StructField(
 
 
 def main():
-    spark = SparkSession.builder.appName("g4_fixtures").config("spark.sql.session.timeZone", "UTC").getOrCreate()
+    spark = SparkSession.builder.appName("validation_fixtures").config("spark.sql.session.timeZone", "UTC").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     kts = datetime.fromtimestamp(K, timezone.utc)
     rows = [(0, i, kts, b"dev-1", None if v is None else v.encode()) for i, (_, v, _) in enumerate(FIXTURES)]
     out = with_reason(parse(spark.createDataFrame(rows, KAFKA_SCHEMA))).orderBy("kafka_offset").collect()
     ok = True
     print("FIX|#|fixture|expected|spark|rules.py|parsed time_stamp|parsed product_id|option (raw text, 40 chars)|result")
-    for r, (name, raw, want) in zip(out, FIXTURES):
+    for r, (name, raw, want) in zip(out, FIXTURES, strict=True):
         e = r["e"]
         got = r["reason"]
         ground = reason_for_raw(raw, K)

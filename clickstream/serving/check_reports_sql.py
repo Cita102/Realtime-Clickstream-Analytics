@@ -1,6 +1,6 @@
 """Check sql/reports.sql against a run's ground truth, without Spark.
 
-1. Rebuild the run's counted view rows (same plan + G1 rules as expected_run.py).
+1. Rebuild the run's counted view rows (same plan and rules as expected_run.py).
 2. Aggregate them into the 4 hourly tables exactly as Spark should (window_start, dims, is_bot -> views).
 3. INSERT them inside a transaction, call every report function for the run's local day (both bot
    variants, all countries for r4, all products for r5), compare with runs/<id>/expected_<id>.json.

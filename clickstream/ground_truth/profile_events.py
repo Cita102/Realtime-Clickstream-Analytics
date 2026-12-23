@@ -1,4 +1,4 @@
-"""G1 profile of the frozen real export -> data/real/profile.json (+ a readable summary on stdout).
+"""Profile of the frozen real export -> data/real/profile.json (+ a readable summary on stdout).
 
 PII: IPs and email addresses are only ever counted, never printed or written.
 Usage (from the repository root):  python -m clickstream.ground_truth.profile_events
@@ -11,8 +11,20 @@ from datetime import datetime, timezone
 
 import IP2Location
 
-from clickstream.rules import (BIN_PATH, COURSE_FIELDS, EXPORT, PRODUCTS_CSV, REAL_NAME, VIEW, as_spark_string,
-                               country, normalize_referrer, parse_ua, read_events, reject_reason)
+from clickstream.rules import (
+    BIN_PATH,
+    COURSE_FIELDS,
+    EXPORT,
+    PRODUCTS_CSV,
+    REAL_NAME,
+    VIEW,
+    as_spark_string,
+    country,
+    normalize_referrer,
+    parse_ua,
+    read_events,
+    reject_reason,
+)
 
 
 def json_type(v):

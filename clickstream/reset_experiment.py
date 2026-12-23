@@ -6,7 +6,7 @@ Why together: the sink overwrites `views` with Spark's running count from the st
 Tables: the 4 aggregates, events_quarantine, pipeline_batch_metrics (dim_product and experiment are left alone).
 Checkpoints:
   --fs local (default): /data/checkpoints/<name> on Docker volume spark_data (local[*] mode)
-  --fs hdfs           : hdfs://namenode/user/spark/checkpoints/<name> (YARN mode, G8)
+  --fs hdfs           : hdfs://namenode/user/spark/checkpoints/<name> (YARN mode)
 Guards, all checked BEFORE anything is changed: the name matches a strict regex, and the target is a direct child of
 the checkpoint root (local: resolved with realpath, catches symlinks; HDFS: normalised path + must be a directory).
 

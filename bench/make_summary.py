@@ -1,5 +1,8 @@
 """Build bench/results/SUMMARY.md from the result JSON files (every number in it comes from a file listed next to it).
 
+"G8" / "G9" in the generated text are the milestones in which the runs were made (docs/renamed-paths.md). The text is
+kept as it was so that re-running this script reproduces the committed SUMMARY.md byte for byte.
+
 Usage (from the repository root):  python -m bench.make_summary
 """
 import glob

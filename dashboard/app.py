@@ -1,4 +1,4 @@
-"""Glamira streaming dashboard (G7). Every report widget reads through dashboard/data.py -> sql/reports.sql.
+"""Glamira streaming dashboard. Every report widget reads through dashboard/data.py -> sql/reports.sql.
 
 Start (from the repository root):  .venv\\Scripts\\streamlit.exe run dashboard\\app.py --server.port 8501
 """

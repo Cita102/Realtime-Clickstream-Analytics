@@ -15,7 +15,7 @@ def main():
     s = json.loads(open(sys.argv[1], encoding="utf-8").read())
     before = {int(k): v for k, v in s["kafka"]["end_offsets_before"].items()}
     acked_p = {int(k): v for k, v in s["acked_by_partition"].items()}
-    c = Consumer({**CLIENT, "group.id": "g2-offset-probe", "enable.auto.commit": False})
+    c = Consumer({**CLIENT, "group.id": "replay-offset-probe", "enable.auto.commit": False})
     ok, total = True, 0
     print("partition  low   end_before  end_now  delta  acked  share")
     for pt in range(PARTITIONS):

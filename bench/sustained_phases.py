@@ -1,4 +1,4 @@
-"""Sustained-run phases (G9): do batches stay under the trigger once the 10-minute watermark state is full?
+"""Sustained-run phases: do batches stay under the trigger once the 10-minute watermark state is full?
 
 Splits the real batches of one experiment's progress log into
   filling : first 600 s after the first batch with data (dedup state still growing toward rate x 600 s)
@@ -6,7 +6,7 @@ Splits the real batches of one experiment's progress log into
 and reports per query: batches, batch duration p50 / p95 / max, batches over the trigger, and the dedup state size.
 Writes bench/results/S_phases_<experiment>.json.
 
-Usage (from the repository root):  python -m bench.sustained_phases --experiment g9_sust800 [--trigger-s 10]
+Usage (from the repository root):  python -m bench.sustained_phases --experiment <name> [--trigger-s 10]
 """
 import argparse
 import json

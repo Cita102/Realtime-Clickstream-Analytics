@@ -59,7 +59,7 @@ def parse_args():
 
 
 def _db():
-    from clickstream.db import connect   # only --experiment needs PostgreSQL
+    from clickstream.db import connect  # only --experiment needs PostgreSQL
     return connect()
 
 
@@ -118,7 +118,7 @@ def main():
 
     from clickstream.kafka.config import CLIENT, PARTITIONS, PRODUCER, TOPIC
 
-    probe = Consumer({**CLIENT, "group.id": "g2-offset-probe", "enable.auto.commit": False})
+    probe = Consumer({**CLIENT, "group.id": "replay-offset-probe", "enable.auto.commit": False})
 
     def end_offsets():
         return {pt: probe.get_watermark_offsets(TopicPartition(TOPIC, pt), timeout=15)[1] for pt in range(PARTITIONS)}

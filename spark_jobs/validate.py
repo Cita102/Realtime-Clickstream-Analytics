@@ -1,7 +1,6 @@
 """Parse Kafka values with an explicit schema and assign a quarantine reason (None = valid).
 
-Rules = clickstream/rules.py reject_reason (the ground truth), applied in the same order, plus two
-Spark-side rules the offline data never triggers: INVALID_JSON and TIME_STAMP_OUT_OF_RANGE.
+Rules = clickstream/rules.py reject_reason (the ground truth), applied in the same order.
 """
 from pyspark.sql import functions as F
 from pyspark.sql.types import LongType, StringType, StructField, StructType

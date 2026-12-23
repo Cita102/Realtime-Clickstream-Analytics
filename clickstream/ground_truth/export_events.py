@@ -18,7 +18,7 @@ from clickstream import settings  # noqa: F401  (loads .env before MONGO_* are r
 from clickstream.rules import EXPORT
 
 CONTAINER = "mongodb"
-TMP = "/tmp/g1_product_view.jsonl"
+TMP = "/tmp/product_view_export.jsonl"
 AUTH = ["-u", os.environ.get("MONGO_USER", "root"), "-p", os.environ.get("MONGO_PASSWORD", ""),
         "--authenticationDatabase", "admin"]  # from the environment / .env
 

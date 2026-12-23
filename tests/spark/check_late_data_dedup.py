@@ -1,4 +1,4 @@
-"""S2 gate test.
+"""Late-data and deduplication test: the behaviour of Spark that the pipeline design depends on.
 
 Question 1: does Spark 3.5 accept withWatermark -> dropDuplicatesWithinWatermark(id) -> 1-hour window count
             in UPDATE output mode with foreachBatch?
@@ -45,7 +45,7 @@ BATCHES = [
 ]
 SCHEMA = StructType([StructField("id", StringType()), StructField("time_stamp", LongType()),
                      StructField("product_id", StringType())])
-ROOT = "/tmp/s2"
+ROOT = "/tmp/late_data_dedup"
 
 
 def write_fixtures():
@@ -97,41 +97,41 @@ def final_counts(outputs):
 
 
 def main():
-    spark = SparkSession.builder.appName("s2_gate_test").config("spark.sql.shuffle.partitions", 2).getOrCreate()
+    spark = SparkSession.builder.appName("late_data_dedup").config("spark.sql.shuffle.partitions", 2).getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
-    print("S2|spark_version|" + spark.version)
+    print("LATE|spark_version|" + spark.version)
     write_fixtures()
     ok = True
     for name, dedup in (("dedup_then_window", True), ("window_only_control", False)):
         try:
             outputs, progress = run(spark, name, dedup)
-        except Exception as e:  # noqa: BLE001 - an UnsupportedOperation here IS the gate result
-            print(f"S2|{name}|EXCEPTION {type(e).__name__}: {str(e).splitlines()[0][:500]}")
+        except Exception as e:  # noqa: BLE001 - an UnsupportedOperation here IS the test result
+            print(f"LATE|{name}|EXCEPTION {type(e).__name__}: {str(e).splitlines()[0][:500]}")
             ok = False
             continue
-        print(f"S2|{name}|query ran in update mode")
+        print(f"LATE|{name}|query ran in update mode")
         for o in outputs:
-            print(f"S2|{name}|foreachBatch batch={o['batch']} rows={o['rows']}")
+            print(f"LATE|{name}|foreachBatch batch={o['batch']} rows={o['rows']}")
         for p in progress:
-            print(f"S2|{name}|progress batch={p['batch']} input={p['input']} watermark={p['watermark']} "
+            print(f"LATE|{name}|progress batch={p['batch']} input={p['input']} watermark={p['watermark']} "
                   f"ops(name, droppedByWatermark, rowsTotal, droppedDuplicates)={p['ops']}")
         final = final_counts(outputs)
-        print(f"S2|{name}|final={final}")
+        print(f"LATE|{name}|final={final}")
         if dedup:
             want = {("10:00", "p1"): 4, ("10:00", "p2"): 1, ("11:00", "p3"): 1}
             dedup_drops = sum((op[1] or 0) for p in progress for op in p["ops"] if "dedup" in (op[0] or "").lower())
             agg_drops = sum((op[1] or 0) for p in progress for op in p["ops"] if "dedup" not in (op[0] or "").lower())
             dup_drops = sum((op[3] or 0) for p in progress for op in p["ops"])
-            print(f"S2|{name}|dropped_by_watermark dedup_operator={dedup_drops} aggregation_operator={agg_drops} "
+            print(f"LATE|{name}|dropped_by_watermark dedup_operator={dedup_drops} aggregation_operator={agg_drops} "
                   f"dropped_duplicates={dup_drops}")
             ok &= final == want and dedup_drops == 2 and agg_drops == 0 and dup_drops == 1
         else:
             want = {("10:00", "p1"): 5, ("10:00", "p2"): 2, ("11:00", "p3"): 1}
             agg_drops = sum((op[1] or 0) for p in progress for op in p["ops"])
-            print(f"S2|{name}|dropped_by_watermark aggregation_operator={agg_drops}")
+            print(f"LATE|{name}|dropped_by_watermark aggregation_operator={agg_drops}")
             ok &= final == want and agg_drops == 1
-        print(f"S2|{name}|expected={want} -> {'MATCH' if final == want else 'MISMATCH'}")
-    print("S2|RESULT|" + ("PASS" if ok else "FAIL"))
+        print(f"LATE|{name}|expected={want} -> {'MATCH' if final == want else 'MISMATCH'}")
+    print("LATE|RESULT|" + ("PASS" if ok else "FAIL"))
     spark.stop()
     sys.exit(0 if ok else 1)
 
@@ -139,4 +139,4 @@ def main():
 if __name__ == "__main__":
     t = time.time()
     main()
-    print(f"S2|elapsed_s|{time.time() - t:.1f}")
+    print(f"LATE|elapsed_s|{time.time() - t:.1f}")

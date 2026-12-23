@@ -1,8 +1,9 @@
-"""Idempotent load of dim_product from data/reference/products.csv (T1 output, never edited by hand).
+"""Idempotent load of dim_product from data/reference/products.csv (output of
+clickstream.reference.extract_products, never edited by hand).
 
 Upsert by product_id (ON CONFLICT DO UPDATE) and delete products no longer in the CSV, in ONE transaction,
-so the table always equals the CSV after a run and a re-run changes nothing. Cleaning at load time (T1 kept
-the CSV exactly as crawled): product_type '-1' -> NULL, gender 'false' -> NULL, empty strings -> NULL.
+so the table always equals the CSV after a run and a re-run changes nothing. Cleaning at load time (the CSV
+keeps the values exactly as crawled): product_type '-1' -> NULL, gender 'false' -> NULL, empty strings -> NULL.
 
 Usage (from the repository root):  python -m clickstream.serving.load_dim_product
 """

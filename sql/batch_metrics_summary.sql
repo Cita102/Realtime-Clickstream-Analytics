@@ -1,4 +1,4 @@
--- G6: summary of pipeline_batch_metrics for the current experiment (one row per real batch).
+-- Summary of pipeline_batch_metrics for the current experiment (one row per real batch).
 -- Batch duration per query, and e2e latency of agg_product batches (each batch row holds its p50/p95/p99).
 SELECT query_name,
        count(*)                                                        AS batches,

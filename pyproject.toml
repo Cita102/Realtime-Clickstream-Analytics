@@ -1,0 +1,12 @@
+# Tool settings only; dependencies are in requirements*.txt.
+[tool.ruff]
+line-length = 120
+target-version = "py310"   # Spark executors run Python 3.10, host tools 3.12
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]   # long SQL, messages and benchmark text stay on one line
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+pythonpath = ["."]

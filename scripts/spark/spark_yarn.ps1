@@ -3,7 +3,7 @@
   Submit a PySpark script of this project to YARN (course cluster) from a throwaway driver container.
   Env (optional): SPARK_CONTAINER_NAME, EXECUTORS (2), EXEC_CORES (2), EXEC_MEM (1g).
 .EXAMPLE
-  $env:SPARK_CONTAINER_NAME='g8-spark'; powershell -File .\scripts\spark\spark_yarn.ps1 spark_jobs/pipeline_job.py --checkpoint-root hdfs://namenode/user/spark/checkpoints/x ...
+  $env:SPARK_CONTAINER_NAME='spark-demo'; powershell -File .\scripts\spark\spark_yarn.ps1 spark_jobs/pipeline_job.py --checkpoint-root hdfs://namenode/user/spark/checkpoints/x ...
 #>
 param([Parameter(Mandatory = $true)][string]$Script, [Parameter(ValueFromRemainingArguments = $true)]$Rest)
 $ErrorActionPreference = 'Continue'

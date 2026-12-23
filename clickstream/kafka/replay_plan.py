@@ -13,7 +13,7 @@ Record kinds
 
 Too-late send rule: a late_beyond record with event time T is sent only after
 (a) a trigger record with event time >= T + watermark_s + margin_s has been sent, and
-(b) at least trigger_wait_s (= 2 trigger intervals) of wall time has passed since that trigger was sent.
+(b) at least trigger_wait_s (3 trigger intervals of 10 s) of wall time has passed since that trigger was sent.
 That makes the drop deterministic as long as Spark keeps up with the stream (lag < 1 trigger).
 """
 import bisect
@@ -46,7 +46,7 @@ class Params:
     late_beyond_s: int = 1800
     watermark_s: int = 600
     margin_s: int = 120
-    trigger_wait_s: int = 30  # 3 trigger intervals; G2 runs used 20 and record it in their params
+    trigger_wait_s: int = 30  # 3 trigger intervals; every run records its value in its params
     dup_delay_s: int = 2
     loop_gap_s: int = 1
 
@@ -71,7 +71,7 @@ def course_event(e, new_id, ts):
         if f == "id":
             out["id"] = new_id
         elif f == "email":
-            out["email"] = ""  # redacted (owner decision, G1)
+            out["email"] = ""  # never sent: personal data
         elif f == "time_stamp":
             out["time_stamp"] = ts
         elif f == "local_time":

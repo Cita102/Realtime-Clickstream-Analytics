@@ -11,7 +11,7 @@ PARTITIONS = 3
 REPLICATION = 3
 TOPIC_CONFIG = {
     "min.insync.replicas": "2",           # with acks=all, a write survives one broker down
-    "retention.ms": str(7 * 24 * 3600 * 1000),  # explicit: the broker default is -1 (G0 override)
+    "retention.ms": str(7 * 24 * 3600 * 1000),  # explicit: infra/kafka.override.yml sets the broker default to -1
 }
 
 CLIENT = {

@@ -1,4 +1,4 @@
-"""T1 acceptance checks: re-read the CSVs independently and compare them with the SQLite source.
+"""Acceptance checks for the extracted reference data: re-read the CSVs independently and compare them with the SQLite source.
 
 Usage (from the repository root):
     python -m clickstream.reference.validate_products            # prints a report, exit code 1 if any check fails

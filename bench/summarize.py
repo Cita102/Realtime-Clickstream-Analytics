@@ -1,4 +1,4 @@
-"""Benchmark summariser (G8): one replay run -> bench/results/<exp>_<run_id>.json
+"""Benchmark summariser: one replay run -> bench/results/<exp>_<run_id>.json
 
 For the batches that read the run's Kafka offset range (from run_summary.json; exact, no time guessing):
   * batch duration per query: p50 / p95 / max, batches over the trigger
@@ -117,7 +117,7 @@ def main():
     experiment = hit[0] if hit else None
 
     per_query, lag, lat_batches = {}, [], []
-    for q, b, n, dur, so, eo, behind, commit, committed in rows:
+    for q, _batch, _rows, dur, so, eo, behind, commit, committed in rows:
         if not eo:
             continue
         st = json.loads(so)[TOPIC] if so else {}
@@ -131,7 +131,7 @@ def main():
             lag.append((committed, behind or 0))
             lat_batches.append((commit, st, en))
 
-    c = Consumer({**CLIENT, "group.id": "g8-bench-summary", "enable.auto.commit": False})
+    c = Consumer({**CLIENT, "group.id": "bench-summary", "enable.auto.commit": False})
     latencies = []
     for commit, st, en in lat_batches:
         if commit is None:
@@ -160,7 +160,7 @@ def main():
         "e2e_latency_ms_pooled": {k: (round(v) if isinstance(v, float) else v)
                                   for k, v in stats(latencies).items()},
         "method": "pooled record-level latency = sink_commit_at(agg_product batch) - Kafka CreateTime(record); "
-                  "nearest-index quantiles; host/VM clock skew 0..+180 ms (G6) not subtracted",
+                  "nearest-index quantiles; host/VM clock skew 0..+180 ms not subtracted",
     }
     ap = result["batch_duration_ms"].get("agg_product", {})
     worst_p95 = max((v["p95"] or 0) for v in result["batch_duration_ms"].values()) if per_query else None

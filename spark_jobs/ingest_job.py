@@ -1,11 +1,11 @@
-"""G4 ingest job: Kafka -> parse -> validate -> events_quarantine (streaming), or a batch read of an offset range.
+"""Ingest job: Kafka -> parse -> validate -> events_quarantine (streaming), or a batch read of an offset range.
 
 Streaming:
   run_local.sh spark_jobs/ingest_job.py stream --checkpoint /data/checkpoints/<name> \
       --starting-offsets '{"glamira.events.raw":{"0":0,"1":0,"2":0}}' [--available-now] [--max-offsets 5000]
 Batch (fixtures / reconciliation of one run's offset range):
   run_local.sh spark_jobs/ingest_job.py batch --starting-offsets '<json>' --ending-offsets '<json>'
-The aggregates are added in G5.
+The aggregates are in pipeline_job.py, which reuses kafka_reader() from here.
 """
 import argparse
 import json

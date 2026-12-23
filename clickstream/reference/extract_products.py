@@ -1,4 +1,4 @@
-"""T1: extract the product catalog and real product URLs from the crawler's SQLite DB into CSV.
+"""Extract the product catalog and real product URLs from the crawler's SQLite DB into CSV.
 
 Read-only on the source: the database is opened with mode=ro&immutable=1, so SQLite cannot
 write to it (no journal, no WAL, no lock files). Standard library only.
@@ -25,7 +25,7 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[2]
 
-# The 30 keys present in every payload (verified during the assessment), in their original order.
+# The 30 keys present in every payload (checked for every row below), in their original order.
 PAYLOAD_FIELDS = [
     "product_id", "name", "sku", "attribute_set_id", "attribute_set", "type_id", "price",
     "min_price", "max_price", "min_price_format", "max_price_format", "gold_weight",
@@ -98,7 +98,7 @@ def extract(db_path, out_dir):
         q = ("SELECT product_id, payload, source_url, react_data_url, crawled_at "
              "FROM results ORDER BY CAST(product_id AS INTEGER), product_id")
         for pid, payload, source_url, react_url, crawled_at in con.execute(q):
-            d = json.loads(payload)  # fail loudly on bad JSON: assessment found none
+            d = json.loads(payload)  # fail loudly on bad JSON
             missing = [k for k in PAYLOAD_FIELDS if k not in d]
             extra = [k for k in d if k not in PAYLOAD_FIELDS]
             if missing or extra:

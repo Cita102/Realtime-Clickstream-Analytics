@@ -1,4 +1,4 @@
--- The 6 course reports as SQL functions (G3). Idempotent (CREATE OR REPLACE).
+-- The 6 reports as SQL functions. Idempotent (CREATE OR REPLACE).
 -- One definition used by the dashboard, the reconciliation script and psql.
 --
 -- Common rules
@@ -132,7 +132,7 @@ LANGUAGE sql STABLE AS $$
   ORDER BY hour_local, views DESC, a.os COLLATE "C" ASC
 $$;
 
--- ---------------------------------------------------------------- dashboard helpers (G7; not course reports)
+-- ---------------------------------------------------------------- dashboard helpers (not part of the 6 reports)
 -- Local days (Asia/Ho_Chi_Minh) that have views, newest first: the dashboard hints at them when "today" is empty.
 CREATE OR REPLACE FUNCTION data_days()
 RETURNS TABLE (day date, views bigint)

@@ -15,7 +15,7 @@ from spark_jobs.user_agent import parse_ua_udf
 
 def main():
     host = json.load(open("/project/data/real/ua_parity_host.json", encoding="utf-8"))
-    spark = SparkSession.builder.appName("g4_ua_parity").getOrCreate()
+    spark = SparkSession.builder.appName("ua_parity").getOrCreate()
     spark.sparkContext.setLogLevel("WARN")
     df = spark.createDataFrame([(ua,) for ua in host], "ua string").repartition(4)
     got = {r["ua"]: [r["p"]["browser"], r["p"]["os"], r["p"]["is_bot"]]

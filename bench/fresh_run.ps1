@@ -1,10 +1,10 @@
 <#
 .SYSTEM
-  One isolated benchmark run on YARN (assessment §9.2 protocol: fresh checkpoint + truncated tables per run):
+  One isolated benchmark run on YARN (fresh checkpoint + truncated tables per run):
   reset_experiment (HDFS) -> submit a fresh pipeline -> wait for 5 queries -> replay -> wait for idle stop (drained)
   -> bench/summarize.py. No anomalies; in-pipeline latency read off (pooled latency is computed offline).
 .EXAMPLE
-  powershell -File .\bench\fresh_run.ps1 -Experiment g8_top_r1 -Prev g8_e4 -Rate 3200 -Seed 401 -Exp E4_top_rep -Label "rep 1"
+  powershell -File .\bench\fresh_run.ps1 -Experiment top_r1 -Prev demo -Rate 3200 -Seed 401 -Exp E4_top_rep -Label "rep 1"
 #>
 param([string]$Experiment, [string]$Prev, [int]$Rate, [int]$Seconds = 180, [int]$Seed, [int]$TriggerS = 10,
       [string]$Exp, [string]$Label, [int]$IdleStopS = 60, [int]$LatencyEvery = 0)
@@ -13,13 +13,13 @@ $env:PYTHONIOENCODING = 'utf-8'
 $P = Split-Path -Parent $PSScriptRoot
 Set-Location $P
 $py = Join-Path $P '.venv\Scripts\python.exe'
-$logs = Join-Path $P 'docs\progress\G8_logs'
+$logs = Join-Path $P 'runs\logs'
 New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment") | Out-Null
 
 "[$(Get-Date -Format T)] reset $Prev -> $Experiment"
 & $py -m clickstream.reset_experiment $Prev --new $Experiment --fs hdfs 2>&1 | Select-String 'registered|Deleted|refusing|reset done'
 
-$env:SPARK_CONTAINER_NAME = "g8-$Experiment" -replace '_', '-'
+$env:SPARK_CONTAINER_NAME = "bench-$Experiment" -replace '_', '-'
 $env:EXECUTORS = '2'; $env:EXEC_CORES = '2'; $env:EXEC_MEM = '1g'
 $pipeLog = Join-Path $logs "pipeline_$Experiment.log"
 $job = Start-Job -ScriptBlock {

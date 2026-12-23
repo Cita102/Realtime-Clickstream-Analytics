@@ -1,7 +1,7 @@
 """Per-run ground truth: runs/<run_id>/run_summary.json -> runs/<run_id>/expected_<run_id>.json
 
 Regenerates the replay plan from the summary's params, checks the plan SHA-256 against the summary, then
-applies the G1 rules (clickstream/rules.py + expected_reports.build) to the records Spark should count:
+applies the rules (clickstream/rules.py + expected_reports.build) to the records Spark should count:
   counted:  base, late_within (at its moved-back event time)
   excluded: invalid:* (quarantine), duplicate (dedup), late_beyond (watermark)
 Also writes the expected operational counts (quarantine by reason, dedup drops, watermark drops).
@@ -41,7 +41,7 @@ def expected(events, p, names):
             ops["watermark_dropped"] += 1
             ops["watermark_dropped_views"] += r["is_view"]
     bots = sum(1 for r in rows if r["bot"])
-    return {"rules": RULES, "rejected_views": dict(rejected), "operations": dict(ops),
+    return {"rules": {**RULES, "ranking": "views DESC, key ASC"}, "rejected_views": dict(rejected), "operations": dict(ops),
             "views": {"all_traffic": len(rows), "is_bot_true": bots, "is_bot_false": len(rows) - bots},
             "all_traffic": build(rows, names), "humans_only": build([r for r in rows if not r["bot"]], names)}
 
@@ -59,8 +59,9 @@ def relabel(obj, delta):
 
 
 def self_test(events, names):
-    """speedup=1, run_start = orig_min + whole hours, no anomalies: must equal G1's original-window truth relabelled."""
-    g1 = json.loads((EXPORT.parent / "expected_reports.json").read_text(encoding="utf-8"))
+    """speedup=1, run_start = orig_min + whole hours, no anomalies: must equal the original-window truth
+    (expected_reports.json) with its hours relabelled."""
+    original = json.loads((EXPORT.parent / "expected_reports.json").read_text(encoding="utf-8"))
     delta_h = 1000
     p = Params(run_start=events[0]["time_stamp"] + delta_h * 3600, speedup=1.0)
     exp = expected(events, p, names)
@@ -69,7 +70,7 @@ def self_test(events, names):
         for key in ("total_views", "r1_top10_products_today", "r2_top10_countries_today", "r3_top5_referrers_today",
                     "r4_stores_by_country_today", "r5_hourly_views_per_product", "r6_hourly_views_per_browser",
                     "r6_hourly_views_per_os", "checks"):
-            same = exp[variant][key] == relabel(g1[variant][key], timedelta(hours=delta_h))
+            same = exp[variant][key] == relabel(original[variant][key], timedelta(hours=delta_h))
             ok &= same
             print(f"self-test {variant:<11} {key:<30} {'EQUAL' if same else 'DIFFERENT'}")
     print("SELF-TEST:", "PASS" if ok else "FAIL")
@@ -91,7 +92,7 @@ def main():
     if s["source_sha256"] != sha:
         sys.exit("source file differs from the one the run used")
     p = Params(**s["params"])
-    again = summarize(events, p, version=s.get("plan_version", "v1"))  # G2 runs predate the version field
+    again = summarize(events, p, version=s.get("plan_version", "v1"))  # the first runs predate the version field
     if again["plan_sha256"] != s["plan_sha256"]:
         sys.exit(f"plan SHA-256 mismatch: {again['plan_sha256']} vs summary {s['plan_sha256']}")
     if s.get("acked") is not None and s["acked"] != s["records"]:
