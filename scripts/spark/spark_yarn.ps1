@@ -8,7 +8,9 @@
 param([Parameter(Mandatory = $true)][string]$Script, [Parameter(ValueFromRemainingArguments = $true)]$Rest)
 $ErrorActionPreference = 'Continue'
 $Project = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+# the course lab's spark/ folder (hadoop-conf); like start_stack.ps1, LAB_DIR overrides it when the repo is cloned elsewhere
 $SparkDir = Split-Path -Parent $Project
+if ($env:LAB_DIR) { $SparkDir = Join-Path (Resolve-Path $env:LAB_DIR).Path 'spark' }
 $extra = @()
 if ($env:SPARK_CONTAINER_NAME) { $extra += @('--name', $env:SPARK_CONTAINER_NAME) }
 # Kafka / Postgres credentials for the driver (see .env.example)
