@@ -1,6 +1,8 @@
 # Real-time E-commerce Clickstream Analytics
 
-**Kafka → Spark Structured Streaming (YARN) → PostgreSQL → Streamlit** over real Glamira jewelry-store tracking events.
+A streaming pipeline that counts product views from real e-commerce tracking events (Kafka → Spark Structured Streaming
+on YARN → PostgreSQL → Streamlit) and answers six business reports. On the full dataset of 67,808 events
+its output matches an independently computed ground truth on 69 of 69 checks.
 
 ![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.12-3776AB?logo=python&logoColor=white)
 ![Apache Spark](https://img.shields.io/badge/Spark-3.5.7%20Structured%20Streaming-E25A1C?logo=apachespark&logoColor=white)
@@ -9,10 +11,10 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-dashboard-FF4B4B?logo=streamlit&logoColor=white)
 
-Spark reads user-behaviour events from Kafka, validates, de-duplicates and enriches them (country from IP, browser /
-OS / bot from the user agent, normalised referrer), aggregates **product views** into 1-hour event-time windows and
-upserts the results into PostgreSQL. A Streamlit dashboard answers six business reports. Every run is checked
-against an independent ground truth computed offline from the same events.
+Spark reads user-behaviour events of the Glamira jewelry store from Kafka, validates, de-duplicates and enriches them
+(country from IP, browser / OS / bot from the user agent, normalised referrer), aggregates **product views** into 1-hour
+event-time windows and upserts the results into PostgreSQL. Every run is checked against a ground truth computed offline
+from the same events.
 
 ## Highlights
 
@@ -35,7 +37,7 @@ against an independent ground truth computed offline from the same events.
 | Enrichment | IP2Location LITE DB5 (country), `user-agents` / `ua-parser` (browser, OS, bot) |
 | Serving | PostgreSQL 16: hourly aggregate tables + report functions in SQL |
 | Visualisation | Streamlit (auto-refresh every 10 s) |
-| Testing | Fixture tests, UA parity test (2,642 real user agents, 0 differences), end-to-end reconciliation, benchmarks |
+| Testing | Unit tests, Spark fixture tests, UA parity test (2,642 real user agents, 0 differences), end-to-end reconciliation, benchmarks |
 
 ## Data provenance
 
@@ -78,7 +80,7 @@ flowchart LR
     W -- "foreachBatch upsert<br/>views = EXCLUDED.views" --> PG[(PostgreSQL<br/>4 hourly aggregate tables · dim_product<br/>quarantine · batch metrics · experiment)]
     PG --> SQL[sql/reports.sql<br/>6 report functions]
     SQL --> UI[Streamlit dashboard<br/>localhost:8501]
-    SQL --> REC[scripts/reconcile.py]
+    SQL --> REC[clickstream/reconcile.py]
     GT --> REC
 ```
 
@@ -130,11 +132,11 @@ All six reports, for all traffic and for humans only: [`docs/results.md`](docs/r
 | **Replay real events** instead of a synthetic generator | Real IPs, user agents, referrers and store ids, plus real dirt (crawlers, array/object `option`, mixed types). The ground truth is computed independently from the same frozen file. |
 | **Explicit schema**, everything a string except `time_stamp` (long), `option` kept as raw JSON text, `_corrupt_record` | Bad records can't crash the stream; they're quarantined with a reason code. A field-type mismatch counts as `INVALID_JSON` (Spark PERMISSIVE behaviour). |
 | `event_ts` from `time_stamp`, never from `local_time` | `local_time` is wall time in UTC+7, not store-local; event time must be unambiguous. |
-| **Watermark 10 min → `dropDuplicatesWithinWatermark(id)` → 1-hour windows, update mode** | Drops injected duplicates and too-late rows **by event time, before aggregation** (proved by `scripts/g4/s2_gate_test.py`). Since Spark 3.4, late rows are compared with the *previous* batch's watermark, so a row is dropped only if its trigger was read at least two batches earlier. |
-| **Overwrite upsert** `ON CONFLICT (pk) DO UPDATE SET views = EXCLUDED.views` | Update mode emits the current running count, so a re-executed batch writes the same number again: idempotent. The price: tables and checkpoints must always be reset **together** (`scripts/reset_experiment.py` does both). |
+| **Watermark 10 min → `dropDuplicatesWithinWatermark(id)` → 1-hour windows, update mode** | Drops injected duplicates and too-late rows **by event time, before aggregation** (proved by `tests/spark/check_late_data_dedup.py`). Since Spark 3.4, late rows are compared with the *previous* batch's watermark, so a row is dropped only if its trigger was read at least two batches earlier. |
+| **Overwrite upsert** `ON CONFLICT (pk) DO UPDATE SET views = EXCLUDED.views` | Update mode emits the current running count, so a re-executed batch writes the same number again: idempotent. The price: tables and checkpoints must always be reset **together** (`clickstream/reset_experiment.py` does both). |
 | **`is_bot` is part of every aggregate key** | One table answers both "humans only" and the course's "all traffic"; nothing is silently filtered. |
 | Validation relative to the **Kafka timestamp** (`TIME_STAMP_OUT_OF_RANGE`: older than 7 days or more than 5 min ahead) | Re-processing old offsets gives the same answer on any day. |
-| One business rule, one definition | `scripts/g1/rules.py` is used by the ground truth *and* inside the Spark UDFs (country, referrer); the Spark-side checks are parity-tested on every fixture; user-agent parsing is parity-tested on all 2,642 real user agents (0 differences). |
+| One business rule, one definition | `clickstream/rules.py` is used by the ground truth *and* inside the Spark UDFs (country, referrer); the Spark-side checks are parity-tested on every fixture; user-agent parsing is parity-tested on all 2,642 real user agents (0 differences). |
 | Reports as **SQL functions** | The dashboard and the reconciliation run exactly the same SQL; the dashboard has no SQL of its own. |
 | Delivery guarantees | Producer → Kafka: at-least-once with idempotent producer. Kafka → Spark: replay from checkpointed offsets. Sink: idempotent overwrite. So the aggregate tables are effectively exactly-once **with respect to the input within the watermark**. This is **not** end-to-end exactly-once: duplicates arriving later than the watermark are not caught. |
 
@@ -256,13 +258,14 @@ Latency is quoted only together with its trigger interval. The replayer's `--rat
 
 - Docker Desktop (WSL2 with ≥ 10 GB RAM) and the Docker stack of the UniGap Data Engineering course
   (Kafka × 3, PostgreSQL, Hadoop/YARN + HDFS, MongoDB; images `unigap/spark:3.5`, `unigap/hadoop:3.3.6`).
-  `scripts/start_stack.ps1` expects the course lab two levels above this repository; set `LAB_DIR` otherwise.
+  `scripts/start_stack.ps1` and `scripts/spark/spark_yarn.ps1` expect the course lab two levels above this repository;
+  set `LAB_DIR` otherwise. The unit tests below need none of this.
 - Python 3.12 on the host. Commands below are PowerShell, run from the repository root.
 - Input data (not in this repository, see [Data](#data-provenance)):
-  - `data/real/product_view.jsonl`: the frozen event export (`scripts/g1/export_mongo.py`);
+  - `data/real/product_view.jsonl`: the frozen event export (`python -m clickstream.ground_truth.export_events`);
   - `data/raw/IP2LOCATION-LITE-DB5.BIN`: free [IP2Location LITE DB5](https://lite.ip2location.com) database;
   - `data/raw/crawl-state.sqlite3`: product crawler state, extracted to `data/reference/*.csv` by
-    `scripts/t1_extract_reference.py` (checksums in [`data/raw/SOURCE.md`](data/raw/SOURCE.md)).
+    `python -m clickstream.reference.extract_products` (checksums in [`data/raw/SOURCE.md`](data/raw/SOURCE.md)).
 
 ### Configuration
 
@@ -286,35 +289,46 @@ python -m venv .venv
 powershell -ExecutionPolicy Bypass -File .\scripts\start_stack.ps1 -Dashboard
 
 # 3. topic, schema, report functions, product dimension (all idempotent)
-.venv\Scripts\python.exe scripts\g2\create_topic.py
-.venv\Scripts\python.exe scripts\g3\apply_sql.py
-.venv\Scripts\python.exe scripts\g3\load_dim_product.py
+.venv\Scripts\python.exe -m clickstream.kafka.create_topic
+.venv\Scripts\python.exe -m clickstream.serving.apply_sql
+.venv\Scripts\python.exe -m clickstream.serving.load_dim_product
 
 # 4. Spark Python environment for executors (once; ~380 MB, gitignored)
-docker run --rm -v "${PWD}:/project" unigap/spark:3.5 bash /project/scripts/g4/build_spark_env.sh
+docker run --rm -v "${PWD}:/project" unigap/spark:3.5 bash /project/scripts/spark/build_env.sh
 
 # 5. new experiment: empty tables + fresh HDFS checkpoint (deletes the previous experiment's checkpoint)
-.venv\Scripts\python.exe scripts\reset_experiment.py <previous-experiment> --new demo --fs hdfs
+.venv\Scripts\python.exe -m clickstream.reset_experiment <previous-experiment> --new demo --fs hdfs
 
 # 6. start the pipeline on YARN (leave it running in its own window)
 $env:SPARK_CONTAINER_NAME='spark-demo'
-powershell -File .\scripts\g8\spark_yarn.ps1 spark_jobs/pipeline_job.py --checkpoint-root hdfs://namenode/user/spark/checkpoints/demo --progress-out /project/runs/demo/spark_progress.jsonl --starting-offsets latest --idle-stop-s 300
+powershell -File .\scripts\spark\spark_yarn.ps1 spark_jobs/pipeline_job.py --checkpoint-root hdfs://namenode/user/spark/checkpoints/demo --progress-out /project/runs/demo/spark_progress.jsonl --starting-offsets latest --idle-stop-s 300
 
 # 7. replay the real events (demo pace = original pace, 3 h 16 min; or e.g. --rate 50)
-.venv\Scripts\python.exe scripts\g2\replay.py --speedup 1 --experiment demo
+.venv\Scripts\python.exe -m clickstream.kafka.replay --speedup 1 --experiment demo
 #    with injected anomalies:  --invalid-pct 1 --dup-pct 2 --late-within-pct 1 --late-beyond-pct 0.5
 
 # 8. ground truth for that run, then reconcile pipeline output against it
-.venv\Scripts\python.exe scripts\g2\expected_run.py runs\<run_id>\run_summary.json
-.venv\Scripts\python.exe scripts\reconcile.py runs\<run_id>\run_summary.json runs\demo\spark_progress.jsonl
+.venv\Scripts\python.exe -m clickstream.ground_truth.expected_run runs\<run_id>\run_summary.json
+.venv\Scripts\python.exe -m clickstream.reconcile runs\<run_id>\run_summary.json runs\demo\spark_progress.jsonl
 ```
 
 Dashboard: http://localhost:8501 (`.venv\Scripts\streamlit.exe run dashboard\app.py --server.port 8501 --server.address localhost`).
-Development mode without YARN: `scripts\g4\spark_local.ps1` (Spark `local[*]`, checkpoints on the `spark_data` volume, `--fs local` for resets).
+Development mode without YARN: `scripts\spark\spark_local.ps1` (Spark `local[2]`, checkpoints on the `spark_data` volume, `--fs local` for resets).
 
 Notes:
 - The replayer refuses a run that crosses 00:00 Asia/Ho_Chi_Minh (the "today" reports would split); at `--speedup 1` start between 00:00 and ~20:40.
 - **Too-late test rule:** an injected too-late row is dropped only if its trigger was read at least two batches earlier. During catch-up, keep `maxOffsetsPerTrigger ≤ avg_rate × 30 / 3`; otherwise reconcile reports the late-data test as NOT VALID. That cap is for tests only (it slows recovery, see E5).
+
+### Tests
+
+| What | Needs | Command (from the repository root) |
+|---|---|---|
+| Lint and unit tests (rules, replay plan, ground truth, batch metrics) | Python 3.12 | `pip install -r requirements-dev.txt`, then `ruff check .` and `pytest` |
+| Validation fixtures: 27 hand-made records, Spark vs `clickstream/rules.py` | Spark container | `scripts\spark\spark_local.ps1 tests/spark/check_validation_fixtures.py` |
+| Late data and deduplication in Spark, batch by batch | Spark container | `scripts\spark\spark_local.ps1 tests/spark/check_late_data_dedup.py` |
+| User-agent parity, host vs Spark executors | Spark container, event export | `python -m tests.spark.build_ua_parity_baseline`, then `scripts\spark\spark_local.ps1 tests/spark/check_ua_parity.py` |
+| Report SQL against the ground truth, rolled back afterwards | PostgreSQL, a replay run | `python -m clickstream.serving.check_reports_sql runs/<run_id>/run_summary.json` |
+| End-to-end reconciliation (69 checks) | full stack | step 8 above |
 
 ## Limitations
 
@@ -323,7 +337,7 @@ Notes:
 - **Python UDF** for country and user agent runs per view row.
 - **Single host:** 3 brokers, 1 NodeManager and 1 DataNode on one laptop; numbers are for this setup only.
 - The Kafka source's lag metric is uninformative without an offset cap; sustainability is judged by batch duration vs trigger.
-- Not end-to-end exactly-once (see §4).
+- Not end-to-end exactly-once (see "Delivery guarantees" under [Design decisions](#design-decisions)).
 
 ## Next steps
 
@@ -336,26 +350,33 @@ Notes:
 
 ```
 .
-├── spark_jobs/            Spark job (pipeline_job.py), validation, enrichment, sinks, batch metrics
-├── browser/               user-agent UDFs (browser, OS, is_bot)
+├── spark_jobs/            Spark job (pipeline_job.py), validation, enrichment, user-agent UDF, sinks, batch metrics
+├── clickstream/           host-side Python tools, run with python -m
+│   ├── rules.py           business rules shared by the ground truth and the Spark job
+│   ├── settings.py, db.py .env loading, PostgreSQL connection
+│   ├── reference/         product catalog extraction and its checks
+│   ├── ground_truth/      event export, data profile, expected results computed without Spark
+│   ├── kafka/             topic creation, replayer, offset / contract / dedup checks
+│   ├── serving/           schema, report functions and product dimension loaders, report SQL check
+│   ├── reconcile.py       pipeline output vs ground truth (69 checks)
+│   └── reset_experiment.py  empty tables + fresh checkpoint, always together
 ├── sql/                   DDL, report functions (reports.sql), batch-metrics summary
 ├── dashboard/             Streamlit app and its data-access layer
 ├── scripts/
-│   ├── g1/                event export, data profile, shared business rules, offline ground truth
-│   ├── g2/                topic creation, replayer, per-run expected results, offset / contract checks
-│   ├── g3/                schema, report functions and product dimension loaders
-│   ├── g4/                Spark env build, local runner, fixture / gate / UA-parity tests
-│   ├── g5/                duplicate-per-batch check
-│   ├── g8/                YARN submit scripts
-│   ├── reconcile.py       pipeline output vs ground truth (69 checks)
-│   ├── reset_experiment.py  empty tables + fresh checkpoint, always together
-│   └── start_stack.ps1    safe start of the Docker stack
+│   ├── start_stack.ps1    safe start of the Docker stack
+│   └── spark/             Spark env build, local runner, YARN submit scripts
+├── tests/
+│   ├── unit/              pytest, no external services
+│   └── spark/             checks that run inside the Spark container
 ├── bench/                 benchmark drivers, summariser and results (SUMMARY.md)
 ├── infra/                 Kafka compose override (retention, heap)
 ├── spark_env/             conda environment shipped to the YARN executors
 ├── data/                  manifests and checksums only (raw data is not committed)
 └── docs/                  DB design, report answers, reconciliation evidence, dashboard screenshots
 ```
+
+Folders were renamed after the benchmarks were recorded; [`docs/renamed-paths.md`](docs/renamed-paths.md) maps the old
+names that still appear in the evidence.
 
 ## Acknowledgements
 
