@@ -13,6 +13,7 @@ $env:PYTHONIOENCODING = 'utf-8'
 $Project = Split-Path -Parent $PSScriptRoot
 Set-Location $Project   # `python -m clickstream...` runs from the repository root
 $log = Join-Path $Project "runs\$Label\steps.tsv"
+New-Item -ItemType Directory -Force (Join-Path $Project 'runs\logs') | Out-Null
 $i = 0
 foreach ($r in $rateList) {
     $i++

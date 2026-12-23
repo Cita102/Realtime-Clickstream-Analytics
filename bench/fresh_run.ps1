@@ -14,7 +14,7 @@ $P = Split-Path -Parent $PSScriptRoot
 Set-Location $P
 $py = Join-Path $P '.venv\Scripts\python.exe'
 $logs = Join-Path $P 'runs\logs'
-New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment") | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment"), $logs | Out-Null
 
 "[$(Get-Date -Format T)] reset $Prev -> $Experiment"
 & $py -m clickstream.reset_experiment $Prev --new $Experiment --fs hdfs 2>&1 | Select-String 'registered|Deleted|refusing|reset done'

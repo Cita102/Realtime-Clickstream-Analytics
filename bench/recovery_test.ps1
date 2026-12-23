@@ -13,7 +13,7 @@ $P = Split-Path -Parent $PSScriptRoot
 Set-Location $P
 $py = Join-Path $P '.venv\Scripts\python.exe'
 $logs = Join-Path $P 'runs\logs'
-New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment") | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment"), $logs | Out-Null
 $name = 'recovery-test-driver'
 $maxOffsets = [int]($Rate * 30 / 3)     # catch-up rule: avg_rate x trigger_wait_s / 3
 
