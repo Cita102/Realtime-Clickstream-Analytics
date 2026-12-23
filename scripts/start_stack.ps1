@@ -22,7 +22,7 @@ param(
 # and with 'Stop' the first stderr line would throw (e.g. inside the HDFS retry loop while the namenode is still
 # starting). Every native call below is checked explicitly with $LASTEXITCODE instead.
 $ErrorActionPreference = 'Continue'
-$Project = Split-Path -Parent $PSScriptRoot                       # ...\spark\99-project
+$Project = Split-Path -Parent $PSScriptRoot                       # repository root
 $Lab     = (Resolve-Path (Join-Path $Project '..\..')).Path       # course lab root (compose files)
 if ($env:LAB_DIR) { $Lab = (Resolve-Path $env:LAB_DIR).Path }     # override when the repo is cloned elsewhere
 
@@ -95,7 +95,7 @@ if ($Dashboard) {
     if (Get-NetTCPConnection -LocalPort 8501 -State Listen -ErrorAction SilentlyContinue) {
         'Dashboard: port 8501 already in use (already running?): http://localhost:8501'
     } else {
-        $logs = Join-Path $Project 'docs\progress\dashboard_logs'
+        $logs = Join-Path $Project 'runs\logs\dashboard'
         New-Item -ItemType Directory -Force $logs | Out-Null
         # Through cmd /c with plain Start-Process (ShellExecute): no handles are inherited. With -Redirect* the
         # detached Streamlit inherited the caller's stdout pipe, so `start_stack.ps1 ... | Select-String` never returned.

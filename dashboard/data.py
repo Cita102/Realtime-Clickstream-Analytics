@@ -2,34 +2,10 @@
 
 `day=None` means "all loaded data" (only for R2/R4/R6, where reports.sql accepts p_day => NULL).
 `bots=False` = humans only (dashboard default), `bots=True` = all traffic (the course-literal answer).
-Every function returns a list of tuples in the order reports.sql returns them, so scripts/reconcile.py can compare
+Every function returns a list of tuples in the order reports.sql returns them, so clickstream/reconcile.py can compare
 these exact functions with the ground truth.
 """
-import os
-from pathlib import Path
-
-import psycopg2
-
-
-def _load_dotenv(path=Path(__file__).resolve().parents[1] / ".env"):
-    """Load KEY=VALUE lines from the repository's .env into os.environ (existing variables win)."""
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line and not line.startswith("#") and "=" in line:
-                key, value = line.split("=", 1)
-                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-
-
-_load_dotenv()
-
-DSN = (f"host={os.environ.get('PG_HOST', 'localhost')} port={os.environ.get('PG_PORT', '5432')} "
-       f"dbname={os.environ.get('PG_DATABASE', 'postgres')} user={os.environ.get('PG_USER', 'postgres')} "
-       f"password={os.environ.get('PG_PASSWORD', '')}")
-
-
-def connect():
-    return psycopg2.connect(DSN)
+from clickstream.db import connect  # noqa: F401  (re-exported: app.py and reconcile.py use data.connect)
 
 
 def _rows(conn, sql, args=()):

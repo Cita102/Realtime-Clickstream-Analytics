@@ -12,7 +12,7 @@ Open http://localhost:8501. It is bound to `localhost` only, so it isn't reachab
 
 ## What it shows
 
-- **Every report widget** calls `dashboard/data.py`, which calls one function of `sql/reports.sql` and nothing else. `scripts/reconcile.py` (section 8) tests those exact functions against each run's ground truth.
+- **Every report widget** calls `dashboard/data.py`, which calls one function of `sql/reports.sql` and nothing else. `clickstream/reconcile.py` (section 8) tests those exact functions against each run's ground truth.
 - **Provenance banner:** real Glamira tracking events, replayed with re-keyed ids and timestamps shifted to now; emails removed. It also shows the **crawler share** of the day's views (`r0_view_totals`).
 - **Pipeline-health strip** (`pipeline_health()`):
   - current experiment;

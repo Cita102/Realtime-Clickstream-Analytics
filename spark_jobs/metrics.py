@@ -1,5 +1,5 @@
 """Batch metrics: one implementation of "which progress records are real batches", used by the
-pipeline's monitor (writes pipeline_batch_metrics) and by scripts/reconcile.py.
+pipeline's monitor (writes pipeline_batch_metrics) and by clickstream/reconcile.py.
 
 Spark progress quirks (found in G5):
   * idle "no data" progress events carry the NEXT batch id with numInputRows = 0

@@ -8,8 +8,8 @@ For the batches that read the run's Kafka offset range (from run_summary.json; e
     (nearest-index quantiles, spark_jobs/metrics.py). Not a median of per-batch quantiles.
 Every result carries the hardware line and the settings it was measured with.
 
-Usage (from 99-project):
-  .venv\\Scripts\\python.exe bench\\summarize.py --exp E4_step --run runs\\<id>\\run_summary.json --trigger-s 10 \\
+Usage (from the repository root):
+  python -m bench.summarize --exp E4_step --run runs/<id>/run_summary.json --trigger-s 10 \\
       --settings "{\\"master\\": \\"yarn\\", ...}"
 """
 import argparse
@@ -17,18 +17,15 @@ import json
 import platform
 import statistics
 import subprocess
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROJECT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT))
-sys.path.insert(0, str(PROJECT / "scripts" / "g2"))
-sys.path.insert(0, str(PROJECT / "scripts" / "g3"))
-from confluent_kafka import Consumer, TopicPartition  # noqa: E402
-from db import connect  # noqa: E402
-from kafka_config import CLIENT, TOPIC  # noqa: E402
-from spark_jobs.metrics import quantile  # noqa: E402
+from confluent_kafka import Consumer, TopicPartition
+
+from clickstream.db import connect
+from clickstream.kafka.config import CLIENT, TOPIC
+from clickstream.settings import PROJECT
+from spark_jobs.metrics import quantile
 
 RESULTS = PROJECT / "bench" / "results"
 

@@ -1,14 +1,17 @@
 """Glamira streaming dashboard (G7). Every report widget reads through dashboard/data.py -> sql/reports.sql.
 
-Start (from 99-project):  .venv\\Scripts\\streamlit.exe run dashboard\\app.py --server.port 8501
+Start (from the repository root):  .venv\\Scripts\\streamlit.exe run dashboard\\app.py --server.port 8501
 """
+import sys
 from contextlib import closing
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-import data
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # `streamlit run` puts only dashboard/ on the path
+from dashboard import data  # noqa: E402
 
 st.set_page_config(page_title="Glamira streaming", layout="wide")
 st.title("Glamira product views: real-time reports")

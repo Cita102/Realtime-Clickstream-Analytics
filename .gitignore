@@ -14,10 +14,10 @@ data/real/*.jsonl
 data/real/expected_reports.json
 data/real/profile.json
 data/real/ua_parity_host.json
-# Extracted reference data (regenerate with scripts/t1_extract_reference.py)
+# Extracted reference data (regenerate with clickstream/reference/extract_products.py)
 data/reference/*.csv
 
-# Spark environment pack (~380 MB, build with scripts/g4/build_spark_env.sh)
+# Spark environment pack (~380 MB, build with scripts/spark/build_env.sh)
 spark_env/*.tar.gz
 
 # Local runs, checkpoints, benchmark raw dumps (summaries in bench/results are committed)

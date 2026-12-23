@@ -17,7 +17,7 @@ $logs = Join-Path $P 'docs\progress\G8_logs'
 New-Item -ItemType Directory -Force (Join-Path $P "runs\$Experiment") | Out-Null
 
 "[$(Get-Date -Format T)] reset $Prev -> $Experiment"
-& $py scripts\reset_experiment.py $Prev --new $Experiment --fs hdfs 2>&1 | Select-String 'registered|Deleted|refusing|reset done'
+& $py -m clickstream.reset_experiment $Prev --new $Experiment --fs hdfs 2>&1 | Select-String 'registered|Deleted|refusing|reset done'
 
 $env:SPARK_CONTAINER_NAME = "g8-$Experiment" -replace '_', '-'
 $env:EXECUTORS = '2'; $env:EXEC_CORES = '2'; $env:EXEC_MEM = '1g'
@@ -26,7 +26,7 @@ $job = Start-Job -ScriptBlock {
     param($P, $exp, $trig, $idle, $log, $name, $lat)
     Set-Location $P
     $env:SPARK_CONTAINER_NAME = $name; $env:EXECUTORS = '2'; $env:EXEC_CORES = '2'; $env:EXEC_MEM = '1g'
-    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\g8\spark_yarn.ps1 spark_jobs/pipeline_job.py `
+    powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\spark\spark_yarn.ps1 spark_jobs/pipeline_job.py `
         --checkpoint-root "hdfs://namenode/user/spark/checkpoints/$exp" --progress-out "/project/runs/$exp/spark_progress.jsonl" `
         --starting-offsets latest --latency-every $lat --trigger-s $trig --idle-stop-s $idle --max-runtime-s 3600 *> $log
 } -ArgumentList $P, $Experiment, $TriggerS, $IdleStopS, $pipeLog, $env:SPARK_CONTAINER_NAME, $LatencyEvery
@@ -43,7 +43,7 @@ if ($n -lt 5) { "pipeline not ready, aborting"; exit 1 }
 
 $out = Join-Path $logs "replay_$Experiment.txt"
 $countArgs = @('--count', ($Rate * $Seconds)); if ($Seconds -eq 0) { $countArgs = @() }   # -Seconds 0 = one full pass of the file
-& $py scripts\g2\replay.py @countArgs --rate $Rate --seed $Seed --experiment $Experiment *> $out
+& $py -m clickstream.kafka.replay @countArgs --rate $Rate --seed $Seed --experiment $Experiment *> $out
 $run = (Select-String -Path $out -Pattern '"run_id": "([^"]+)"' | Select-Object -Last 1).Matches.Groups[1].Value
 "[$(Get-Date -Format T)] replay done: run $run"
 
@@ -55,4 +55,4 @@ $sf = Join-Path $P "runs\$Experiment\settings.json"
 @{ master = 'yarn client'; executors = 2; executor_cores = 2; executor_memory = '1g'; maxOffsetsPerTrigger = $null;
    checkpoints = 'hdfs (fresh per run)'; queries = 5; anomalies = 'none'; latency_every = $LatencyEvery } |
     ConvertTo-Json | Set-Content -Path $sf -Encoding ascii
-& $py bench\summarize.py --exp $Exp --run "runs\$run\run_summary.json" --trigger-s $TriggerS --label $Label --settings "@$sf" 2>&1 | Select-Object -Last 3
+& $py -m bench.summarize --exp $Exp --run "runs\$run\run_summary.json" --trigger-s $TriggerS --label $Label --settings "@$sf" 2>&1 | Select-Object -Last 3

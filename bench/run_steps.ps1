@@ -11,12 +11,13 @@ $ErrorActionPreference = 'Continue'
 $rateList = @($Rates -split ',' | ForEach-Object { [int]$_.Trim() })   # new variable: $Rates is typed [string]
 $env:PYTHONIOENCODING = 'utf-8'
 $Project = Split-Path -Parent $PSScriptRoot
+Set-Location $Project   # `python -m clickstream...` runs from the repository root
 $log = Join-Path $Project "runs\$Label\steps.tsv"
 $i = 0
 foreach ($r in $rateList) {
     $i++
     $out = Join-Path $Project "docs\progress\G8_logs\step_${Label}_${r}_$i.txt"
-    & (Join-Path $Project '.venv\Scripts\python.exe') (Join-Path $Project 'scripts\g2\replay.py') `
+    & (Join-Path $Project '.venv\Scripts\python.exe') -m clickstream.kafka.replay `
         --count ($r * $StepSeconds) --rate $r --seed ($SeedBase + $i) *> $out
     $run = (Select-String -Path $out -Pattern '"run_id": "([^"]+)"' | Select-Object -Last 1).Matches.Groups[1].Value
     Add-Content -Path $log -Value "$r`t$run"

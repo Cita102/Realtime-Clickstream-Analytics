@@ -1,6 +1,6 @@
 """Build bench/results/SUMMARY.md from the result JSON files (every number in it comes from a file listed next to it).
 
-Usage (from 99-project):  .venv\\Scripts\\python.exe bench\\make_summary.py
+Usage (from the repository root):  python -m bench.make_summary
 """
 import glob
 import json

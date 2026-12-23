@@ -6,17 +6,14 @@ Splits the real batches of one experiment's progress log into
 and reports per query: batches, batch duration p50 / p95 / max, batches over the trigger, and the dedup state size.
 Writes bench/results/S_phases_<experiment>.json.
 
-Usage (from 99-project):  .venv\\Scripts\\python.exe bench\\sustained_phases.py --experiment g9_sust800 [--trigger-s 10]
+Usage (from the repository root):  python -m bench.sustained_phases --experiment g9_sust800 [--trigger-s 10]
 """
 import argparse
 import json
-import sys
 from datetime import datetime, timezone
-from pathlib import Path
 
-PROJECT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT))
-from spark_jobs.metrics import quantile, real_batches  # noqa: E402
+from clickstream.settings import PROJECT
+from spark_jobs.metrics import quantile, real_batches
 
 WATERMARK_S = 600
 

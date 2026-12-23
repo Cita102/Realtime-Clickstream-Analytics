@@ -1,7 +1,7 @@
 """Enrichment UDF: country (IP2Location BIN), browser / os / is_bot (user agent), normalized referrer.
 
-One business rule, one definition: country and referrer come from scripts/g1/rules.py (shipped in --py-files as
-module `rules`), the UA from browser/browser.py (parity-tested against rules.py in G4: 0 / 2,642 differences).
+One business rule, one definition: country and referrer come from clickstream/rules.py (shipped in --py-files as
+module `rules`), the UA from spark_jobs/user_agent.py (parity-tested against rules.py in G4: 0 / 2,642 differences).
 One Python UDF call per row returns all six values (fewer Python round trips than six UDFs).
 """
 from pyspark import SparkFiles
@@ -21,8 +21,8 @@ _ready = False
 
 def _enrich(ip, ua, referrer):
     global _ready
-    import rules                      # imported on the worker
-    from browser.browser import parse_ua
+    from clickstream import rules      # imported on the worker
+    from spark_jobs.user_agent import parse_ua
     if not _ready:                    # once per Python worker: point rules at the local copy of the BIN
         rules.set_bin_path(SparkFiles.get(BIN_NAME))
         _ready = True

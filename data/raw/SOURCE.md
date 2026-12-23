@@ -1,7 +1,7 @@
 # Raw source files — DO NOT EDIT
 
 These files are read-only inputs. Scripts open the SQLite database with `mode=ro&immutable=1`
-and `scripts/t1_validate_reference.py` re-checks the checksums below on every run.
+and `clickstream/reference/validate_products.py` re-checks the checksums below on every run.
 
 | File | Bytes | SHA-256 |
 |---|---|---|
