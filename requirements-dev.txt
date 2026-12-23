@@ -1,0 +1,4 @@
+# Lint and unit tests (no Kafka, Spark, PostgreSQL or data files needed)
+-r requirements.txt
+ruff==0.17.8
+pytest==9.2.0
