@@ -97,7 +97,8 @@ def final_counts(outputs):
 
 
 def main():
-    spark = SparkSession.builder.appName("late_data_dedup").config("spark.sql.shuffle.partitions", 2).getOrCreate()
+    spark = (SparkSession.builder.appName("late_data_dedup").config("spark.sql.shuffle.partitions", 2)
+             .config("spark.sql.session.timeZone", "UTC").getOrCreate())   # the expected windows are in UTC
     spark.sparkContext.setLogLevel("WARN")
     print("LATE|spark_version|" + spark.version)
     write_fixtures()
